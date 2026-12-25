@@ -67,3 +67,26 @@ function illustration(id) {
     <g stroke="#182638" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="#182638">${drawings[id]}</g>
   </svg>`;
 }
+
+// Three collectible stamps record participation regardless of the choices made.
+function passport(answers) {
+  return '<div class="passport">' + SCENES.map(([id], i) =>
+    `<div class="stamp ${answers[id] ? "earned" : ""}">${answers[id] ? illustration(id) : i + 1}</div>`
+  ).join("") + '</div>';
+}
+
+function chapterArt(q, answers) {
+  if (q.id === "P04") return '<div id="coins" aria-live="polite"></div>';
+  if (q.id === "P05") return '<small>★ Your shortlist · Final pick</small>';
+  if (q.from || q.id === "X01") return passport(answers);
+  if (["B01","T01","F15"].includes(q.id)) return `<svg class="counter" viewBox="0 0 340 100" aria-hidden="true">
+    <g stroke="#182638" stroke-width="3" stroke-linejoin="round">
+      <path fill="#70dbbd" d="M105 21h130v73H105z"/>
+      <path fill="ivory" d="M116 46h59v34h-59zm72 0h33v48h-33z"/>
+      <path fill="#ffcb46" d="M123 62h16v18h-16zm23-7h20v25h-20z"/>
+      <path d="M194 66v8m-105 20h162" stroke-linecap="round"/>
+      <g class="awning">${Array.from({length:7},(_,i)=>`<path fill="${i%2?"ivory":"#ff805b"}" d="M${93+i*22} 10h22v18a11 11 0 0 1-22 0z"/>`).join("")}</g>
+      <path d="M65 21l4 12 12 4-12 4-4 12-4-12-12-4 12-4zm210 23 4 12 12 4-12 4-4 12-4-12-12-4 12-4z" fill="#ffcb46"/>
+    </g></svg>`;
+  return "";
+}

@@ -1,11 +1,11 @@
-# Everyday Fixes: Fevibond study (v5)
+# Everyday Fixes: Fevibond study (v6)
 
 ## Setup
 1. Serve this directory with `python -m http.server 8080`. The default preview stores responses locally. For mobile checks, run `python tests/mobile.py` with Python Playwright and Chromium installed.
 2. Paste `Code.gs` into Apps Script, set the Sheet ID, deploy as a new web app version (access: Anyone).
 3. Put the web app URL in `CONFIG.SHEETS_ENDPOINT`.
 4. Add `assets/products/fevibond.jpg`, or the pack question (K01) is skipped.
-5. Test on a phone and confirm the screen says "submitted" and a row appears in `Data_v5`.
+5. Test on a phone and confirm the screen says "submitted" and a row appears in `Data_v6`.
 
 ## Measures and terms
 | Measure | Source | Definition / base |
@@ -25,7 +25,8 @@
 
 Code R01, R02 and U04 by hand, merging spellings (Favibond, फेविबॉन्ड).
 
-## A/B test
-Each new response has an equal chance of receiving A (text list) or B (animated SVG and tiles). Both arms get the same question and answer pools, follow-ups, progress and E01 enjoyment item. Only the first five options within each scenario are shuffled. See [research notes](RESEARCH.md) for interpretation and pilot checks.
+## Field routes
 
-Use all v5 files together. An empty endpoint keeps previews separate from live records. Deploy only after fieldwork review. Use a neutral participant URL as the repository name reveals the study brand.
+The default route gives all consumers three illustrated stories, with static poses for reduced motion. Add `?role=retailer` for a separate shop interview. Each route has its own session. New response starts a fresh record and preserves queued submissions. Preview answers are replaced when you start over.
+
+Use the v6 client and Apps Script together. See [research notes](RESEARCH.md) for measures, sample design and pilot checks. Avoid brand names in the participant URL or invitation before measuring recall.

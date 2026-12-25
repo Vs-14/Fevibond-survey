@@ -7,9 +7,9 @@ function doPost(e) {
     const p = JSON.parse(e.postData.contents);
     if (!p.participantId || !p.answers) throw new Error("Missing fields");
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-    const sh = ss.getSheetByName("Data_v5") || ss.insertSheet("Data_v5");
+    const sh = ss.getSheetByName("Data_v6") || ss.insertSheet("Data_v6");
     const row = {};
-    ["participantId","seq","studyVersion","arm","status","lastQuestion","segment","packShown","reducedMotion","startedAt","updatedAt"].forEach(k => row[k] = p[k]);
+    ["participantId","seq","studyVersion","role","status","lastQuestion","segment","packShown","reducedMotion","startedAt","updatedAt"].forEach(k => row[k] = p[k]);
     Object.keys(p.answers).forEach(k => row[k] = [].concat(p.answers[k]).join(" | "));
     row.replays_json = JSON.stringify(p.replays || {});
     row.ms_json = JSON.stringify(p.ms); row.orders_json = JSON.stringify(p.orders);
