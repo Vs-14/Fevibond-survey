@@ -164,7 +164,7 @@ function render() {
     $("screen").innerHTML = `<div class="cover">${illustration("welcome")}</div>
       ${retail ? `<small>Shopkeeper interview</small><h1>Behind the counter</h1><p>Tell us what customers ask for and what you keep in stock. No customer names, please.</p>` : `<small>Everyday life · 3 mini stories</small>
       <h1>What would you do?</h1>
-      <p>Tell us how you handle everyday fixes, then make a choice in three little stories. There are no right answers.</p>`}
+      <p>Tell us about the things you make, decorate or repair. Then choose what you’d do in three short stories. There are no right answers.</p>`}
       <button id="start" class="btn btn-primary">Let's begin <span>→</span></button>
       <p class="note">Taking part is voluntary. You can stop anytime. ${CONFIG.SHEETS_ENDPOINT ? "We save your answers as you go, including incomplete responses." : "Preview only. Answers stay in this browser."} Please leave out personal details.</p>`;
     $("start").onclick = () => {
