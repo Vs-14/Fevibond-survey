@@ -1,67 +1,165 @@
-/* Everyday Fixes – Fevibond research prototype. Configure SHEETS_ENDPOINT before deployment. */
-const CONFIG = { SHEETS_ENDPOINT: "", STUDY_VERSION: "v1.0", ALLOW_LOCAL_EXPORT: true };
-const $ = (id) => document.getElementById(id);
-const session = { id: makeId(), startedAt: new Date().toISOString(), answers: {}, events: [], arm: null, segment: null, questions: [], index: -1 };
-const screen = $("screen");
-function makeId(){return "EF-"+Date.now().toString(36).toUpperCase()+"-"+Math.random().toString(36).slice(2,7).toUpperCase()}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function progress(label, pct){$("step-label").textContent=label;$("progress-label").textContent=Math.round(pct)+"%";$("progress-fill").style.width=pct+"%"}
-function logEvent(type, details={}){session.events.push({type,details,at:new Date().toISOString()})}
-function shuffled(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-const common=[
-{id:"D01",stage:"About you",text:"Which age group do you belong to?",type:"single",required:true,options:["Below 13","13–17","18–24","25–34","35–44","45–54","55–64","65 and above"]},
-{id:"D02_G",stage:"About you",text:"How do you describe your gender?",type:"single",required:false,options:["Woman","Man","Non-binary / another identity","Prefer not to say"]},
-{id:"D02",stage:"About you",text:"What best describes your current occupation?",type:"single",required:true,options:["School student","College / university student","Salaried employee","Teacher / academic professional","Business owner / self-employed","Skilled tradesperson","Homemaker","Unemployed / looking for work","Retired","Other"]},
-{id:"D03",stage:"About you",text:"Which category best describes your work or study?",type:"single",required:false,conditional:true,optionsFn:a=>{const o=a.D02; if(o==="Salaried employee")return["Private sector","Government / PSU","Office / administration","Sales / marketing","Technical / engineering","Other"];if(o==="Teacher / academic professional")return["School teacher","College faculty","Private tutor","Other"];if(o==="Business owner / self-employed")return["Retail / shop owner","Manufacturing","Services","Independent professional","Other"];if(o==="Skilled tradesperson")return["Carpenter","Electrician","Mechanic","Plumber","Painter","Tailor","Fabricator","Other"];if(o==="School student"||o==="College / university student")return["Government institution","Private institution","Other"];return[]}},
-{id:"U01",stage:"Adhesive habits",text:"Have you personally used any adhesive or glue in the past 12 months?",type:"single",required:true,options:["Yes","No","Not sure"]},
-{id:"U02",stage:"Adhesive habits",text:"What have you used adhesives for?",hint:"Select all that apply.",type:"multi",required:true,show:a=>a.U01==="Yes",options:["Household repairs","Furniture repairs","Footwear repairs","Art and craft","School / college projects","Professional or work-related tasks","DIY and hobbies","Other"]},
-{id:"U03",stage:"Adhesive habits",text:"How frequently do you use adhesives?",type:"single",required:true,show:a=>a.U01==="Yes",options:["Weekly or more often","A few times a month","About once a month","A few times a year","Less often"]},
-{id:"U04",stage:"Adhesive habits",text:"Who usually decides which adhesive to use or buy?",type:"single",required:true,options:["I decide","A family member decides","My employer / supervisor decides","A shopkeeper / professional recommends","Someone else","Not applicable"]},
-{id:"U05",stage:"Adhesive habits",text:"Where do you usually get adhesives?",type:"multi",required:true,options:["Hardware shop","Stationery shop","General / convenience store","Supermarket","Online","Workplace / institution provides them","Other","I do not purchase adhesives"]},
-{id:"B01",stage:"Brand awareness",text:"When you think of glue or adhesives, which brand names come to mind?",hint:"Please type any brands you remember. If none come to mind, leave this blank.",type:"text",required:false,placeholder:"Enter brand names…"},
-{id:"B02",stage:"Brand awareness",text:"Before today, had you heard of Fevibond?",type:"single",required:true,options:["Yes","No","Not sure"]},
-{id:"B03",stage:"Brand awareness",text:"Have you ever personally used Fevibond?",type:"single",required:true,show:a=>a.B02==="Yes",options:["Yes","No","Not sure"]},
-{id:"B04",stage:"Brand awareness",text:"Have you ever personally purchased Fevibond?",type:"single",required:true,show:a=>a.B02==="Yes",options:["Yes","No","Not sure"]},
+/* Everyday Fixes: Fevibond study. Flow order matters: recall > behaviour > scenarios > aided awareness > Fevibond. */
+const CONFIG = { SHEETS_ENDPOINT: "", STUDY_VERSION: "v4.0", PACK_IMAGE: "assets/products/fevibond.jpg" };
+const KEY = "ef_v4", QUEUE = "ef_v4_queue";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
 
-];
-function isVisible(q){if(q.show&&!q.show(session.answers))return false;if(q.optionsFn&&q.optionsFn(session.answers).length===0)return false;return true}
-function visibleCommon(){return common.filter(isVisible)}
-function renderQuestion(q,idx,total){progress(q.stage,Math.min(60,5+(idx/Math.max(total,1))*55));let body="";if(q.type==="single"||q.type==="multi"){const opts=q.optionsFn?q.optionsFn(session.answers):q.options;body=`<div class="option-list">${opts.map((v,i)=>`<label class="option"><input type="${q.type==="multi"?"checkbox":"radio"}" name="answer" value="${esc(v)}" ${((q.type==="single"&&session.answers[q.id]===v)||(q.type==="multi"&&(session.answers[q.id]||[]).includes(v)))?"checked":""}><span>${esc(v)}</span></label>`).join("")}</div>`}else if(q.type==="recognition"){body=`<div class="logo-grid">${q.items.map((item,i)=>`<label class="logo-option"><input type="checkbox" name="answer" value="${esc(item.id)}"><span class="logo-placeholder"><img src="${esc(item.file)}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="logo-pending">Logo ${i+1}<small>Add approved logo image</small></span></span><span class="logo-select">I recognise this</span></label>`).join("")}</div>`}else if(q.type==="text"){body=`<textarea id="answer-text" placeholder="${esc(q.placeholder||"")}">${esc(session.answers[q.id]||"")}</textarea>`}screen.innerHTML=`<p class="kicker">${esc(q.stage)} · ${idx+1} of ${total}</p><div class="question">${esc(q.text)}</div>${q.hint?`<p class="hint">${esc(q.hint)}</p>`:""}${body}<div id="q-error" class="error" role="alert"></div><div class="actions"><button class="btn btn-primary" id="next">Continue</button></div>`;$("next").onclick=()=>{let val;if(q.type==="text")val=$("answer-text").value.trim();else if(q.type==="multi"||q.type==="recognition")val=[...document.querySelectorAll('input[name="answer"]:checked')].map(x=>x.value);else val=document.querySelector('input[name="answer"]:checked')?.value||"";if(q.required&&(!val||Array.isArray(val)&&!val.length)){$("q-error").textContent="Please select or enter an answer to continue.";return}session.answers[q.id]=val;logEvent("answer",{questionId:q.id});
+const BRANDS = ["Fevibond", "Fevicol", "Fevikwik", "Dendrite", "Araldite"];
+const NONE = "None of these", NOBUY = "I do not buy adhesives";
+const uses = a => a.U01 === "Yes";
+const aware = a => (a.F01 || []).includes("Fevibond");
+const used = a => /^Used/.test(a.F02 || "");
+const Q = (id, sec, text, type, options, extra) => ({ id, sec, text, type, options, ...extra });
 
-advanceCommon()}}
-function showQuestion(i){const qs=visibleCommon();if(i>=qs.length){assignArm();return}session.index=i;renderQuestion(qs[i],i,qs.length)}
-function advanceCommon(){const qs=visibleCommon();let next=session.index+1;while(next<qs.length&&!isVisible(qs[next]))next++;showQuestion(next)}
-function assignArm(){// Random 1:1 assignment. Occupation is retained for stratified analysis; allocation is not device-balanced.
-const occ=session.answers.D02||"Other";const stratum=["School student","College / university student"].includes(occ)?"student":["Business owner / self-employed","Skilled tradesperson"].includes(occ)?"business_trades":["Salaried employee","Teacher / academic professional"].includes(occ)?"professional":"other";session.arm=Math.random()<0.5?"A":"B";session.segment=segment();session.answers.researchArm=session.arm;session.answers.segment=session.segment;session.answers.occupationStratum=stratum;logEvent("assignment",{arm:session.arm,stratum,segment:session.segment});buildMainFlow()}
-function segment(){const user=session.answers.U01==="Yes",aware=session.answers.B02==="Yes";return user?(aware?"S1_aware_user":"S2_unaware_user"):(aware?"S3_aware_nonuser":"S4_unaware_nonuser")}
-function q(id,stage,text,type,options,extra={}){return{id,stage,text,type,options,required:extra.required!==false,...extra}}
-function buildMainFlow(){const A=session.arm==="A",s=session.segment;let flow=[];
-// Module 1: repair behaviour; common construct, different elicitation.
-if(A){flow.push(q("M1A_01","Repair decisions","If a favourite pair of shoes develops a loose or detached sole, what would you most likely do?","single",["Buy a new pair","Try to repair it myself","Take it to a cobbler","Continue using it for now","Something else"]));flow.push(q("M1A_02","Repair decisions","What is the main reason for that choice?","single",["Cost","Convenience / time","Expected quality of repair","I do not know how to repair it","Emotional value of the item","Other"]));}else{flow.push({id:"M1B_01",stage:"Repair challenge",text:"Imagine the sole of your favourite shoes has started coming off. What would you do?",type:"single",options:["Buy a new pair","Try fixing it myself","Take it to a cobbler","Continue using it for now","Something else"],visual:"👟",scenario:"Your favourite shoes have a loose sole. You need to decide what to do next."});flow.push(q("M1B_02","Repair challenge","What matters most in making that decision?","single",["Cost","Convenience / time","Quality and durability","Knowing how to do it","Sentimental value","Other"]));}
-if(s==="S1_aware_user"){flow.push(q("BR_01","Fevibond experience","What have you personally used Fevibond for?","multi",["Footwear repairs","Furniture / wood repairs","Household repairs","DIY / craft","Professional work","Other"]));flow.push(q("BR_02","Fevibond experience","How would you describe your experience with Fevibond?","single",["Very good","Good","Neither good nor bad","Poor","Very poor","Cannot recall"]));}
-else if(s==="S2_unaware_user"){flow.push(q("BR_03","Adhesive alternatives","Which adhesive brands or products do you usually choose for repairs?","text",[],{required:false,placeholder:"Enter brand or product names…"}));flow.push(q("BR_04","Adhesive alternatives","What usually influences that choice?","multi",["Price","Bond strength","Availability","Shopkeeper recommendation","Familiarity / habit","Ease of use","Other"]));}
-else if(s==="S3_aware_nonuser"){flow.push(q("BR_05","Fevibond consideration","What is the main reason you have not used Fevibond?","single",["Never needed it","Use another brand","Not easily available","Do not know what it is suitable for","Price","Other"]));}
-else{flow.push(q("BR_06","Repair needs","When something needs repairing, what do you usually rely on?","multi",["Replace the item","Repair it myself","Ask a family member / friend","Use a local repair professional","Use another product / solution","Other"]));}
-// Module 2: purchase drivers
-if(A){flow.push(q("M2A_01","Choosing an adhesive","Which THREE factors matter most when choosing an adhesive?","multi",["Price","Bond strength","Durability","Drying time","Ease of application","Availability","Brand reputation","Shopkeeper recommendation"],{max:3}));}
-else{flow.push({id:"M2B_01",stage:"Shopping challenge",text:"You need an adhesive for a household repair. Which factor would most influence your choice?",type:"single",options:["Lower price","Strong and durable bond","Easy to apply","Quick drying","A brand I already know","Easy to find nearby"],visual:"🛒",scenario:"You are choosing an adhesive for a repair at home. Different products offer different benefits."});flow.push(q("M2B_02","Shopping challenge","Would you pay a little more for an adhesive if you believed it would last longer?","single",["Definitely","Probably","Not sure","Probably not","Definitely not"]));}
-// Module 3: alternatives and adoption
-if(A){flow.push(q("M3A_01","Alternatives","What alternatives do you use when an adhesive is not suitable or available?","multi",["Another adhesive brand","Tape","Sewing / stitching","Professional repair","Replace the item","Other"]));flow.push(q("M3A_02","Alternatives","What might encourage you to try Fevibond?","multi",["Better availability","Affordable price","Demonstration of performance","Recommendation","Clear usage instructions","Suitable pack size","Other"]));}
-else{flow.push({id:"M3B_01",stage:"What would change your choice?",text:"Imagine your usual repair solution is unavailable. What would you try next?",type:"single",options:["Another adhesive","Tape or another household solution","A professional repair service","Replace the item","Wait until my usual option is available","Other"],visual:"🧩",scenario:"Your first-choice solution is unavailable. Choose the alternative you would try."});flow.push(q("M3B_02","What would change your choice?","What would make you more willing to try a different adhesive brand?","multi",["Lower price","Proof of strength / durability","Recommendation","Availability nearby","Easy instructions","Small trial pack","Other"]));}
-// Product choice scenarios: identical underlying choice task in both arms; presentation differs.
-const productScenarios=[
-{id:"PICK01",title:"Fixing footwear",prompt:"The sole of your everyday footwear is coming loose. Which product would you choose?",image:"assets/scenarios/footwear-repair.jpg",options:[{id:"fevibond",label:"Fevibond",detail:"Contact adhesive"},{id:"fevikwik",label:"Fevikwik",detail:"Instant adhesive"},{id:"araldite",label:"Araldite",detail:"Epoxy adhesive"},{id:"cobbler",label:"Take it to a cobbler",detail:"Professional repair"},{id:"replace",label:"Buy new footwear",detail:"Replace the item"}]},
-{id:"PICK02",title:"Sticking paper or cardboard",prompt:"You need to stick paper or cardboard for a school, office or home project. What would you choose?",image:"assets/scenarios/paper-craft.jpg",options:[{id:"fevicol",label:"Fevicol",detail:"White adhesive"},{id:"fevikwik",label:"Fevikwik",detail:"Instant adhesive"},{id:"fevibond",label:"Fevibond",detail:"Contact adhesive"},{id:"tape",label:"Adhesive tape",detail:"Tape"},{id:"other",label:"Something else",detail:"Other solution"}]},
-{id:"PICK03",title:"Repairing a broken household item",prompt:"A small hard household item has broken and needs to be joined. Which product would you reach for?",image:"assets/scenarios/household-repair.jpg",options:[{id:"fevikwik",label:"Fevikwik",detail:"Instant adhesive"},{id:"mseal",label:"M-Seal",detail:"Epoxy putty"},{id:"araldite",label:"Araldite",detail:"Epoxy adhesive"},{id:"loctite",label:"Loctite",detail:"Speciality adhesive"},{id:"replace",label:"Replace the item",detail:"Buy another"}]}
+/* Scenarios: identical wording, options and order logic in both arms. Only the presentation differs. */
+const SCENES = [
+  ["S1", "👟", "footwear-repair", "The sole of your everyday footwear is coming loose. What would you do?", ["Take it to a cobbler", "Buy new footwear"]],
+  ["S2", "✂️", "paper-craft", "You need to stick paper onto cardboard for a project. What would you use?", ["Adhesive tape", "Staples or pins"]],
+  ["S3", "👜", "household-repair", "The rexine (artificial leather) on a bag has started peeling. What would you do?", ["Take it to a repair shop", "Buy a new bag"]]
 ];
-for(const sc of productScenarios){flow.push({id:sc.id,stage:sc.title,text:sc.prompt,type:A?"single":"product-choice",required:true,visualImage:sc.image,scenario:sc.title,options:sc.options.map(o=>o.label),productOptions:sc.options,construct:"product_choice"});}
-// Common closing questions
-flow.push(q("C01","A few final questions","Where would you prefer to purchase an adhesive?","single",["Hardware shop","Stationery shop","General store","Supermarket","Online","No preference"]));
-flow.push(q("C02","A few final questions","What is the single most important thing you look for in an adhesive?","single",["Price","Strength","Durability","Ease of use","Availability","Brand trust","Other"]));
-flow.push(q("C03","A few final questions","Would you consider Fevibond for a future repair or project?","single",["Yes","No","Maybe","I need more information"]));
-flow.push(q("C04","A few final questions","Is there anything else you would like to share about adhesives or repairs?","text",[],{required:false,placeholder:"Optional comments…"}));
-session.questions=flow;session.index=0;showMainQuestion()}
-function showMainQuestion(){if(session.index>=session.questions.length){finish();return}const q=session.questions[session.index];const pct=60+(session.index/session.questions.length)*38;progress(q.stage,pct);let body="";if(q.type==="single"||q.type==="multi"){body=`<div class="option-list">${q.options.map(v=>`<label class="option"><input type="${q.type==="multi"?"checkbox":"radio"}" name="answer" value="${esc(v)}"><span>${esc(v)}</span></label>`).join("")}</div>`}else if(q.type==="product-choice"){body=`<div class="product-grid">${q.productOptions.map(o=>`<label class="product-option"><input type="radio" name="answer" value="${esc(o.label)}"><span class="product-art ${esc(o.id)}"><img class="product-packshot" src="assets/products/${esc(o.id)}.jpg" alt="${esc(o.label)} product pack" onerror="this.style.display='none'"><span class="pack-brand">${esc(o.label)}</span><small>${esc(o.detail)}</small></span><span class="product-caption">Tap to choose</span></label>`).join("")}</div>`}else body=`<textarea id="answer-text" placeholder="${esc(q.placeholder||"Enter your response…")}"></textarea>`;screen.innerHTML=`<p class="kicker">${esc(q.stage)} · ${session.index+1} of ${session.questions.length}</p>${q.visualImage?`<div class="scenario-photo"><img src="${esc(q.visualImage)}" alt="${esc(q.scenario)}" onerror="this.parentElement.classList.add('scenario-photo-fallback')"><span>${esc(q.scenario||"")}</span></div>`:q.visual?`<div class="scenario-card"><div class="scenario-visual">${q.visual}</div><div class="scenario-copy"><strong>${esc(q.text)}</strong><p>${esc(q.scenario||"")}</p></div></div>`:`<div class="question">${esc(q.text)}</div>`}${q.visualImage?`<div class="question">${esc(q.text)}</div>`:""}${q.hint?`<p class="hint">${esc(q.hint)}</p>`:""}${body}<div id="q-error" class="error" role="alert"></div><div class="actions"><button class="btn btn-primary" id="next">Continue</button></div>`;$("next").onclick=()=>{let val;if(q.type==="text")val=$("answer-text").value.trim();else if(q.type==="multi"||q.type==="recognition")val=[...document.querySelectorAll('input[name="answer"]:checked')].map(x=>x.value);else val=document.querySelector('input[name="answer"]:checked')?.value||"";if(q.required!==false&&(!val||Array.isArray(val)&&!val.length)){$("q-error").textContent="Please select or enter an answer to continue.";return}if(q.max&&Array.isArray(val)&&val.length>q.max){$("q-error").textContent=`Please select no more than ${q.max}.`;return}session.answers[q.id]=val;if(q.productOptions){const chosen=q.productOptions.find(o=>o.label===val);session.answers[q.id+"_productId"]=chosen?.id||"";}logEvent("answer",{questionId:q.id});session.index++;showMainQuestion()}}
-async function finish(){progress("Complete",100);session.completedAt=new Date().toISOString();const payload={studyVersion:CONFIG.STUDY_VERSION,participantId:session.id,startedAt:session.startedAt,completedAt:session.completedAt,arm:session.arm,segment:session.segment,answers:session.answers,events:session.events};try{const saved=JSON.parse(localStorage.getItem("ef_pending")||"[]");saved.push(payload);localStorage.setItem("ef_pending",JSON.stringify(saved))}catch(e){}let status="Your response has been saved on this device as a backup.";if(CONFIG.SHEETS_ENDPOINT){try{await fetch(CONFIG.SHEETS_ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});status="Your response has been submitted. A local backup is also retained."}catch(e){status="Your response is saved locally and will need to be synced by the research team."}}screen.innerHTML=`<div class="success-mark">✓</div><p class="kicker">Research complete</p><h1>Thank you for participating.</h1><p class="lead">Your responses will help us understand how people make everyday repair and adhesive choices.</p><div class="note">${esc(status)}</div><div class="actions"><button class="btn btn-primary" id="new">Start another response</button><button class="btn btn-secondary" id="export">Export backup</button></div>`;$("new").onclick=()=>location.reload();$("export").onclick=exportBackup}
-function exportBackup(){const data=localStorage.getItem("ef_pending")||"[]";const blob=new Blob([data],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="everyday-fixes-backup.json";a.click();URL.revokeObjectURL(url)}
-showQuestion(0);
+const BRAND_WHY = ["I have used it for this before", "I know and trust the brand", "It suits this material", "It gives a strong, lasting bond", "It is affordable", "It is easy to get", "Someone recommended it", "I am guessing"];
+const OTHER_WHY = ["I do not know which product to use", "I expect a better result this way", "It is easier or quicker", "It costs less", "It is not worth repairing", "Habit", "Other"];
+
+const questions = [
+  Q("D01", "about", "Which age group do you belong to?", "single", ["Below 13", "13–17", "18–24", "25–34", "35–44", "45–54", "55–64", "65 and above"]),
+  Q("D02", "about", "How do you describe your gender?", "single", ["Woman", "Man", "Another identity", "Prefer not to say"], { optional: true }),
+  Q("D03", "about", "What best describes your occupation?", "single", ["School student", "College / university student", "Salaried employee", "Teacher / academic professional", "Business owner / self-employed", "Skilled tradesperson", "Homemaker", "Unemployed / looking for work", "Retired", "Other"]),
+  Q("D04", "about", "What is your trade?", "single", ["Cobbler", "Carpenter", "Tailor", "Electrician", "Mechanic", "Plumber", "Painter", "Other"], { show: a => a.D03 === "Skilled tradesperson" }),
+
+  Q("R01", "recall", "When you think of glue or adhesives, which ONE brand comes to mind first?", "text", null, { optional: true, hint: "Leave blank if none comes to mind." }),
+  Q("R02", "recall", "Which other glue or adhesive brands can you think of?", "text", null, { optional: true, show: a => !!a.R01 }),
+
+  Q("U01", "habits", "Have you personally used any glue or adhesive in the past 12 months?", "single", ["Yes", "No", "Not sure"]),
+  Q("U02", "habits", "What have you used it for?", "multi", ["Footwear", "Furniture / wood", "Household repairs", "Art and craft", "School / college work", "Professional work", "Other"], { show: uses, hint: "Select all that apply." }),
+  Q("U03", "habits", "How often do you use adhesives?", "single", ["Weekly or more", "A few times a month", "About once a month", "A few times a year", "Less often"], { show: uses }),
+  Q("U04", "habits", "Which adhesive brand do you use most often?", "text", null, { optional: true, show: uses }),
+  Q("P01", "habits", "Who usually decides which adhesive to buy?", "single", ["I do", "A family member", "My employer / supervisor", "A shopkeeper", "A repair professional", "Not applicable"]),
+  Q("P02", "habits", "Who usually goes and buys it?", "single", ["I do", "A family member", "My employer / workplace", "Someone else", "Not applicable"]),
+  Q("P03", "habits", "Where is it usually bought?", "single", ["Hardware shop", "Stationery shop", "General store", "Supermarket", "Online", "Don't know", NOBUY], { show: a => a.P02 !== "Not applicable" }),
+  Q("P04", "habits", "What matters most to you when choosing an adhesive?", "multi", ["Price", "Bond strength", "Long-lasting result", "Drying time", "Ease of use", "Availability", "Brand trust", "Recommendation", "Pack size"], { max: 3, hint: "Choose up to 3." }),
+
+  ...SCENES.flatMap(([id, icon, img, text, alts]) => [
+    Q(id, "scenario", text, "scene", [...BRANDS, ...alts, "Another product", "Not sure"], { icon, img, random: BRANDS.length }),
+    Q(id + "_why", "scenario", "What is the main reason for that choice?", "single", null, { from: id, show: a => !!a[id] && a[id] !== "Not sure", optionsFn: a => BRANDS.includes(a[id]) ? BRAND_WHY : OTHER_WHY })
+  ]),
+
+  Q("F01", "aided", "Which of these brands have you heard of before this survey?", "multi", [...BRANDS, "M-Seal", "Loctite", NONE], { random: 7, hint: "Select all that apply." }),
+  Q("F02", "fevibond", "Which best describes your use of Fevibond?", "single", ["Used it in the past 12 months", "Used it, but more than 12 months ago", "Never used it", "Not sure"], { show: aware }),
+  Q("F03", "fevibond", "What do you think Fevibond is mainly used for?", "multi", ["Leather and footwear", "Rubber and rexine", "Paper and cardboard", "Instant repair of small hard items", "Sealing water leaks", "Not sure"], { show: aware, random: 5 }),
+  Q("F04", "fevibond", "In the past 12 months, how many times have you used Fevibond?", "single", ["Once", "2–3 times", "4 or more times", "Cannot recall"], { show: a => aware(a) && a.F02 === "Used it in the past 12 months" }),
+  Q("F05", "fevibond", "How satisfied were you with Fevibond?", "single", ["Very satisfied", "Satisfied", "Neither", "Dissatisfied", "Very dissatisfied", "Cannot recall"], { show: a => aware(a) && used(a) }),
+  Q("F06", "fevibond", "What is the main reason you have not used Fevibond?", "single", ["Never needed it", "I use another brand", "Not sure what it is for", "Not available nearby", "Price", "Others handle repairs for me", "Other"], { show: a => aware(a) && a.F02 === "Never used it" }),
+  Q("F07", "fevibond", "Have you ever bought Fevibond yourself?", "single", ["Yes", "No", "Not sure"], { show: aware }),
+  Q("F08", "fevibond", "For your next suitable repair, how likely are you to consider Fevibond?", "single", ["Very likely", "Likely", "Not sure", "Unlikely", "Very unlikely"], { show: aware }),
+  Q("K01", "pack", "Have you seen or used this product before?", "single", ["Seen and used it", "Seen it, never used it", "Never seen it", "Not sure"], { pack: true, show: () => packOk }),
+  Q("C01", "close", "Anything else about adhesives or repairs you would like to share?", "text", null, { optional: true })
+];
+
+let packOk = false;
+let s = store.get(KEY) || { id: "EF-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7), arm: Math.random() < 0.5 ? "A" : "B", startedAt: new Date().toISOString(), answers: {}, orders: {}, ms: {}, current: "D01", seq: 0, done: false };
+const save = () => store.set(KEY, s);
+const visible = () => questions.filter(q => !q.show || q.show(s.answers));
+
+function segment(a) {
+  if (!a.F01) return "incomplete";
+  if (aware(a)) return a.F02 === "Used it in the past 12 months" ? "aware_current_user" : used(a) ? "aware_lapsed_user" : a.F02 === "Never used it" ? "aware_non_trier" : "aware_usage_unsure";
+  return a.K01 === "Seen and used it" ? "unbranded_user" : "not_aware_no_reported_use";
+}
+
+/* Each send carries the full record, so retries and partial responses are safe. */
+let sending = Promise.resolve();
+function sync() {
+  const answers = {};
+  visible().forEach(q => { if (q.id in s.answers) answers[q.id] = s.answers[q.id]; });
+  const queue = store.get(QUEUE) || {};
+  queue[s.id] = { participantId: s.id, studyVersion: CONFIG.STUDY_VERSION, arm: s.arm, seq: ++s.seq, status: s.done ? "complete" : "partial", lastQuestion: s.current, startedAt: s.startedAt, updatedAt: new Date().toISOString(), segment: segment(answers), packShown: packOk, answers, ms: s.ms, orders: s.orders };
+  store.set(QUEUE, queue); save();
+  return flush();
+}
+function flush() {
+  return (sending = sending.then(async () => {
+    if (!CONFIG.SHEETS_ENDPOINT) return false;
+    for (const [id, record] of Object.entries(store.get(QUEUE) || {})) {
+      try {
+        const res = await fetch(CONFIG.SHEETS_ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(record) });
+        if (!(await res.json()).ok) return false;
+        const q = store.get(QUEUE) || {};
+        if (q[id] && q[id].seq === record.seq) { delete q[id]; store.set(QUEUE, q); }
+      } catch (e) { return false; }
+    }
+    return true;
+  }));
+}
+
+function optionsFor(q) {
+  const base = q.optionsFn ? q.optionsFn(s.answers) : q.options;
+  if (!q.random) return base;
+  if (!s.orders[q.id]) s.orders[q.id] = shuffle(base.slice(0, q.random));
+  return [...s.orders[q.id], ...base.slice(q.random)];
+}
+
+function render() {
+  if (s.done) return thanks();
+  const list = visible();
+  let i = list.findIndex(q => q.id === s.current);
+  if (i < 0) { i = 0; s.current = list[0].id; }
+  const q = list[i], value = s.answers[q.id], shownAt = Date.now();
+  const pct = Math.round(i / list.length * 100);
+  $("step-label").textContent = "Survey"; $("progress-label").textContent = pct + "%"; $("progress-fill").style.width = pct + "%";
+
+  const tiles = q.type === "scene" && s.arm === "B";
+  let body;
+  if (q.type === "text") body = `<textarea id="text">${esc(value || "")}</textarea>`;
+  else {
+    const type = q.type === "multi" ? "checkbox" : "radio";
+    const checked = o => (q.type === "multi" ? (value || []).includes(o) : value === o) ? "checked" : "";
+    body = `<div class="${tiles ? "product-grid" : "option-list"}">` + optionsFor(q).map(o => tiles
+      ? `<label class="product-option"><input type="radio" name="answer" value="${esc(o)}" ${checked(o)}><span class="product-art"><span class="pack-brand">${esc(o)}</span></span></label>`
+      : `<label class="option"><input type="${type}" name="answer" value="${esc(o)}" ${checked(o)}><span>${esc(o)}</span></label>`).join("") + "</div>";
+  }
+  const art = tiles ? `<div class="scenario-card"><div class="scenario-visual"><span aria-hidden="true">${q.icon}</span></div></div>`
+    : q.pack ? `<div class="scenario-photo"><img src="${CONFIG.PACK_IMAGE}" alt="Product pack" style="object-fit:contain"></div>` : "";
+  /* Back stays inside a section, so later brand names cannot change earlier answers. */
+  const canBack = i > 0 && list[i - 1].sec === q.sec;
+  $("screen").innerHTML = `${art}<div class="question">${esc(q.text)}</div>${q.hint ? `<p class="hint">${esc(q.hint)}</p>` : ""}${body}<div id="q-error" class="error" role="alert"></div><div class="actions">${canBack ? '<button class="btn btn-secondary" id="back">Back</button>' : ""}<button class="btn btn-primary" id="next">Continue</button></div>`;
+
+  /* Real photo replaces the emoji only if the file exists. */
+  if (tiles) { const img = new Image(); img.onload = () => { const box = document.querySelector(".scenario-visual"); if (box && s.current === q.id) { img.style.maxWidth = "100%"; img.alt = ""; box.replaceChildren(img); } }; img.src = `assets/scenarios/${q.img}.jpg`; }
+
+  if (q.type === "multi") $("screen").onchange = e => {
+    const solo = [NONE, "Not sure"], boxes = [...document.querySelectorAll('input[name="answer"]')];
+    if (e.target.checked) boxes.forEach(b => { if (b !== e.target && (solo.includes(e.target.value) || solo.includes(b.value))) b.checked = false; });
+  }; else $("screen").onchange = null;
+
+  const keepTime = () => { s.ms[q.id] = (s.ms[q.id] || 0) + Date.now() - shownAt; };
+  if (canBack) $("back").onclick = () => { keepTime(); s.current = list[i - 1].id; save(); render(); };
+  $("next").onclick = () => {
+    const picked = [...document.querySelectorAll('input[name="answer"]:checked')].map(x => x.value);
+    const val = q.type === "text" ? $("text").value.trim() : q.type === "multi" ? picked : picked[0] || "";
+    if (!q.optional && !val.length) { $("q-error").textContent = "Please choose an answer to continue."; return; }
+    if (q.max && val.length > q.max) { $("q-error").textContent = `Please choose up to ${q.max}.`; return; }
+    if (q.type === "scene" && value !== val) delete s.answers[q.id + "_why"];
+    keepTime(); s.answers[q.id] = val;
+    const next = visible(), j = next.findIndex(x => x.id === q.id) + 1;
+    if (j < next.length) s.current = next[j].id; else s.done = true;
+    sync(); render(); window.scrollTo(0, 0);
+  };
+}
+
+function thanks() {
+  $("step-label").textContent = "Complete"; $("progress-label").textContent = "100%"; $("progress-fill").style.width = "100%";
+  $("screen").onchange = null;
+  $("screen").innerHTML = `<h1>Thank you for participating.</h1><p class="note" id="status">Sending your response…</p><div class="actions"><button class="btn btn-secondary" id="retry">Retry sending</button><button class="btn btn-primary" id="new">New response</button></div>`;
+  const report = p => p.then(ok => { $("status").textContent = ok && !(store.get(QUEUE) || {})[s.id] ? "Your response has been submitted." : "Not sent yet. Please check your internet and tap Retry."; });
+  report(flush());
+  $("retry").onclick = () => report(flush());
+  $("new").onclick = () => { store.del(KEY); location.reload(); };
+}
+
+window.addEventListener("online", flush);
+const probe = new Image();
+probe.onload = () => { packOk = true; render(); };
+probe.onerror = () => render();
+probe.src = CONFIG.PACK_IMAGE;
