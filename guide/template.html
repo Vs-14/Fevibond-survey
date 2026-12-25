@@ -27,7 +27,7 @@ details{margin:10px 0;padding:0;scroll-margin-top:84px}summary{padding:15px;bord
 .answers{display:grid;gap:6px}.tiles{grid-template-columns:repeat(2,1fr)}.answers button{font-size:14px;text-align:left;line-height:1.25;padding:9px;font-weight:550;overflow-wrap:anywhere}
 .answers .picked{background:#c5efe0;color:#034c42;border:2px solid #087768;font-weight:720}.answers .picked:before{content:"✓ "}
 .passport{display:flex}.stamp{width:33%}.frame svg{max-width:100%;max-height:148px;border-radius:10px;background:#bcefe1}.S1{background:#ffda76!important}.S3{background:#d9c3ff!important}
-.sole{transform-origin:110px 139px;transform:rotate(13deg)}
+.ribbon{transform-origin:88px 112px;transform:rotate(12deg)}.sole{transform-origin:110px 139px;transform:rotate(13deg)}
 .action{margin-top:14px;display:flex;justify-content:space-between;font-weight:bold;background:#ffcf53;padding:9px;border-radius:9px;font-size:14px}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pair>*{min-width:0}.pair select,select.wide{width:100%}
 .line{padding:13px 0;border-bottom:1px solid #dce4de}.line:last-child{border:0}
@@ -37,63 +37,40 @@ footer{text-align:center;margin:35px 0;color:#546971;font-size:14px}
 @media(max-width:630px){header,main{padding:14px}nav{padding-inline:9px;gap:4px}nav button{flex:1;font-size:13px;padding:6px}header small{font-size:10px}.hero{padding:18px}.hero svg{display:none}.panel{padding:12px}.pair select{font-size:14px;padding:6px}.floating{top:59px}.frames{padding:6px}.frame{padding:12px}summary{font-size:15px}.row{gap:6px}}
 @media print{nav,header,.tools,footer{display:none}.frame,.card,.line{break-inside:avoid}.floating{position:static}.grid{grid-template-columns:1fr 1fr}*{print-color-adjust:exact}}
 </style>
-<header><div><b>✳</b> Survey paths</div><small>Fevibond · V6</small></header>
+<header><div><b>✳</b> Survey paths</div><small>Fevibond · V7</small></header>
 <nav id="nav"></nav><main id="view"></main>
 <footer>Illustrative personas · No survey responses are saved or submitted</footer>
 <script>
 /* schema */
 /* drawings */
-let packOk=false;
+
 const $=id=>document.getElementById(id);
 const escapeHTML=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
-const labels={about:'About you',recall:'First thoughts',habits:'Your routine',memory:'Your last project',priorities:'Your shortlist',shop:'At the counter',aided:'Familiar names',fevibond:'Your experience',scenario:'Everyday stories',switching:'Other choices',close:'Last thoughts',pack:'Pack recognition',retail:'Shop insights'};
-const gates={};
-function rule(ids,reason){for(const id of ids.split(' '))gates[id]=reason}
-rule('D04','D03 · Skilled tradesperson');
-rule('R02','R01 · A first brand was entered');
-rule('U02 U03 U04 L01 L02 L03 L04 L05','U01 · Used glue in the past year');
-rule('P03','P02 · A usual buyer was identified');
-rule('P05','P04 · Two or three priorities selected');
-rule('B02 B03 B04 B05','B01 · Personally bought glue in the past year');
-rule('B06','B05 · First choice was unavailable');
-rule('B07','B02 · Bought at a stationery, hardware or general shop, or a supermarket');
-rule('B08','B07 · Recalled advice from the shopkeeper');
-rule('F09 F02 F03 F07 F16 F08','F01 · Recognised Fevibond');
-rule('F04','F02 · Used Fevibond in the last year');
-rule('F10 F11 F12 F13 F05','F02 · Has ever used Fevibond');
-rule('F14','F02 · Last used Fevibond over a year ago');
-rule('F06','F02 · Never used Fevibond');
-rule('F15','F07 · Has personally bought Fevibond');
-rule('F17','F16 · Couldn’t find Fevibond');
-for(const id of ['S1','S2','S3'])rule(id+'_why',id+' · Any choice except “Not sure”. Brand choices get different reasons from other choices.');
-rule('X02','X01 · Another adhesive');
-rule('X03','X01 · Named an alternative other than nothing, always buying Fevibond or uncertainty');
-rule('K01','A pack photo loads successfully. Currently absent, so this screen is skipped.');
-rule('T03','T02 · Stopped stocking or never stocked');
-rule('T05','T04 · At least one request reported');
-rule('T06','T02 · In stock or temporarily out');
-rule('T08','T07 · A recommendation was entered');
-const base={D00:"I live here",D01:"25–34",D02:"Prefer not to say",D03:"Salaried employee",R01:"Fevicol",U01:"Yes",U02:["Household repairs"],U04:"Fevicol",L03:"Fevicol",P04:["Price","Bond strength"],B01:"Yes",B02:"Stationery shop",B03:"Fevicol",B05:"Yes",B07:"No advice",F01:["Fevicol"],S1:"Take it to a cobbler",S2:"Fevicol",S3:"Not sure",X01:"Fevicol"};
-const known={...base,F01:["Fevicol","Fevibond"],F07:"No",F02:"Never used it",F16:"Never looked for it"};
-const loyal={...known,F02:"Used it in the past 12 months",F07:"Yes",F16:"Found it at the first place",R01:"Fevibond",U04:"Fevibond",B03:"Fevibond",L03:"Fevibond",S1:"Fevibond",S3:"Fevibond"};
-const trade={D03:"Skilled tradesperson",D04:"Cobbler",U02:["Professional work"]};
-const student={D00:"I study here",D01:"18–24",D03:"College / university student",U02:["School / college work"]};
+const labels={profile:"About you",about:'About you',recall:'First thoughts',habits:'Your routine',memory:'Your last project',priorities:'Your shortlist',shop:'At the counter',aided:'Familiar names',fevibond:'Your experience',scenario:'Everyday stories',switching:'Other choices',close:'Last thoughts',pack:'Pack recognition',retail:'Shop insights'};
+const base={D00:"I live here",D01:"25–34",D02:"Prefer not to say",D03:"Salaried employee",R01:"Fevicol",U01:"Yes",L03:"Fevicol",P04:["Price","Bond strength"],B01:"For that project",B02:"Stationery shop",B00:"Yes",B06:"Fevicol",B05:"Yes",B07:"No advice",B09:"Bought the planned brand",F01:["Fevicol"],F02:never,S1:"Take it to a cobbler",S2:"Use glue",S2p:"Fevicol",S3:"Not sure",S04:"Paper model"};
+const awareExample={...base,F01:["Fevicol","Fevibond"],F07:"No",F02:never};
+const loyal={...awareExample,F02:recent,F07:"Yes",R01:"Fevibond",L03:"Fevibond",B06:"Fevibond",S1:"Use glue",S1p:"Fevibond",S3:"Use glue",S3p:"Fevibond",F19:"Yes"};
+const trade={D03:"Skilled tradesperson",D04:"Cobbler",L01:"Repair something",L06:"Footwear",L02:["Rubber"],S04:"Shoe sole"};
+const student={D00:"I study here",D01:"18–24",D03:"College / university student",L06:"Model or display"};
 const profiles=[
- ['Asha','No recent use','No recall, no personal purchase and no Fevibond recognition. Unsure about all three stories.',{...base,R01:"",U01:"No",P02:"Not applicable",P04:["Price"],B01:"No",F01:[NONE],S1:"Not sure",S2:"Not sure",X01:"Not sure"}],
- ['Meera','Student · unaware','Uses glue for projects but a family member buys it. Recognises only Fevicol.',{...base,...student,B01:"No",P02:"A family member",L01:"School or college project"}],
- ['Ravi','Aware · never tried','Buys another adhesive at a shop. Gets the question about barriers to trying Fevibond.',{...known,B07:"Confirmed my choice",B08:"Fevicol"}],
- ['Iqbal','Cobbler · repeat buyer','Buys and uses Fevibond. Gets trade, repeat use, performance and channel questions.',{...loyal,...trade,F04:"4 or more times",B02:"Hardware shop",F15:"Hardware shop",X01:"I always buy Fevibond"}],
- ['Nisha','Lapsed user','Last used Fevibond over a year ago. Now buys online and names another adhesive.',{...known,F02:"Used it, but more than 12 months ago",F07:"Yes",F16:"Found it at the first place",B02:"Online",X01:"Another adhesive",X02:"Local glue"}],
- ['Dev','User · non-buyer','Uses Fevibond at work. An employer buys it. Skips the personal purchase and Fevibond channel questions.',{...loyal,B01:"No",F07:"No",P02:"My employer / workplace",F16:"Never looked for it"}],
- ['Sana','Buyer · usage unsure','Bought Fevibond for someone else. Unsure whether she has personally used it.',{...known,F02:"Not sure",F07:"Yes",B03:"Fevibond",F16:"Found it at the first place"}],
- ['Arun','Stockout · switched','A cobbler asked for Fevibond, found it unavailable and took the shopkeeper’s suggestion.',{...loyal,...trade,B02:"Hardware shop",B05:"No",B06:"Fevibond",B07:"Changed my mind",B08:"Dendrite",B03:"Dendrite",F16:"Couldn’t find it",F17:"Bought another adhesive",X01:"Another adhesive",X02:"Local glue"}],
- ['Kiran','Stocking retailer','Carries Fevibond, receives requests and recalls a recommendation.',{T02:"In stock",T04:"6–15",T07:"Take it to a cobbler"},true],
- ['Pooja','Out of stock','Normally stocks the brand but has run out. No recent customer requests.',{T02:"Temporarily out",T04:"None"},true],
- ['Manoj','Former stockist','Stopped stocking, still gets customer requests and recommends an alternative.',{T02:"Stopped stocking",T04:"1–5",T07:"Local repair shop"},true],
- ['Leela','Never stocked','No reported requests or past recommendation. Takes the shorter shop route.',{T02:"Never stocked",T04:"None"},true],
- ['Hari','Stock uncertain','Unsure of inventory and demand. Skips the follow-ups on stock and recommendations.',{T02:"Not sure",T04:"Not sure"},true]
+ ['Asha','No recent use','No recall or buying attempt. Unsure about all three stories.',{...base,R01:"",U01:"No",P04:["Price"],B01:"No",F01:[NONE],S1:unsure,S2:unsure,S04:unsure}],
+ ['Meera','Student · unaware','Uses glue for projects but a family member buys it. Recognises only Fevicol.',{...base,...student,B01:"No",S1:"Use glue",S1p:"Another adhesive"}],
+ ['Ravi','Aware · never tried','Buys another adhesive. Gets the question about barriers to trying Fevibond.',{...awareExample,B07:"Confirmed my choice",B08:"Fevicol",S2p:"Another adhesive",S3:"Use glue",S3p:"Hot glue"}],
+ ['Iqbal','Cobbler · repeat buyer','Uses Fevibond on the last job and gets trade, repeat use and channel questions.',{...loyal,...trade,F04:"4 or more times",B02:"Hardware shop",F15:"Hardware shop"}],
+ ['Nisha','Lapsed user','Last used Fevibond over a year ago. Now shops online and names a replacement.',{...awareExample,F02:past,F07:"Yes",F14:"Switched products",X02:"Local glue",B02:"Online",S3:"Use glue",S3p:"Another adhesive"}],
+ ['Dev','User · non-buyer','Uses Fevibond at work. Skips the personal purchase and channel questions.',{...loyal,B01:"No",F07:"No",L07:"Employer or teacher"}],
+ ['Sana','Buyer · usage unsure','Bought Fevibond but is unsure whether she used it herself.',{...awareExample,F02:unsure,F07:"Yes",B06:"Fevibond",B01:"For another occasion"}],
+ ['Arun','Stockout · switched','A cobbler asked for Fevibond and took the shopkeeper’s suggestion.',{...loyal,...trade,B02:"Hardware shop",B05:"No",B07:"Changed my choice",B08:"Dendrite",B03:"Dendrite",B09:"Bought another brand",L03:"Dendrite",F19:"No"}],
+ ['Neha','Abandoned purchase','Wanted a particular brand but left without buying.',{...awareExample,B01:"For another occasion",B06:"Fevibond",B05:"No",B09:"Left without buying"}],
+ ['Jay','Recognition mismatch','Did not recognise the name but reports a past use. Preserve both answers for review.',{...base,F02:past,F07:"No"}],
+ ['Kiran','Stocking retailer','Carries Fevibond and recalls a recommendation.',{T02:"In stock",T04:"6–15",T13:"Paper glue"},true],
+ ['Pooja','Out of stock','Normally stocks the brand but has run out. No recent requests.',{T02:"Temporarily out",T04:"None"},true],
+ ['Manoj','Former stockist','Stopped stocking but still gets customer requests.',{T02:"Stopped stocking",T04:"1–5",T13:"Local repair shop"},true],
+ ['Leela','Never stocked','No reported requests or past recommendation.',{T02:"Never stocked",T04:"None",T07:"No customer comes to mind"},true],
+ ['Hari','Stock uncertain','Unsure of stock and demand. Skips both follow-ups.',{T02:unsure,T04:unsure,T07:"No customer comes to mind"},true]
 ];
 const schemas=[questionnaire(false),questionnaire(true)];
+const gates=Object.fromEntries(schemas.flat().map(q=>[q.id,q.gate]));
 let edits={},current=3,left=1,right=3,diff=true,tab=0;
 const options=(q,a)=>q.optionsFn?q.optionsFn(a):q.options;
 function route(i){
@@ -112,44 +89,51 @@ function route(i){
 }
 const groups=['Profile','Use','Buying','Brand','Stories & close','Retail'];
 const colors=['#385670','#1f9886','#e8ac2c','#9862ae','#ec7658','#33778c'];
-function category(q){return ['about recall','habits memory','priorities shop','aided fevibond','scenario switching close pack','retail'].findIndex(x=>x.split(' ').includes(q.sec))}
+function category(q){return ['about recall profile','habits memory','priorities shop','aided fevibond','scenario switching close pack','retail'].findIndex(x=>x.split(' ').includes(q.sec))}
 function bar(list){return '<div class="bar">'+colors.map((c,i)=>{let n=list.filter(q=>category(q)===i).length;return n?'<i style="flex:'+n+';background:'+c+'" title="'+groups[i]+' · '+n+'"></i>':''}).join('')+'</div>'}
 function chooser(i,change){return '<select class="wide" aria-label="Choose persona" onchange="'+change+'">'+profiles.map(([name,title],j)=>'<option value="'+j+'" '+(j===i?'selected':'')+'>'+name+' · '+title+'</option>').join('')+'</select>'}
 function overview(){
- let html='<section class="hero"><div><small>Survey wireframes / 01</small><h1>Who sees what?</h1><p>Pick a person to explore their screens. Compare two paths to see where they split. Bars show each chapter’s share of the route. Counts include optional questions and exclude welcome and finish.</p><button class="dark" onclick="left=1;right=3;go(2)">Compare Meera & Iqbal →</button></div>'+illustration('welcome')+'</section>';
+ let html='<section class="hero"><div><small>Survey wireframes / 01</small><h1>Who sees what?</h1><p>Pick a person to explore their screens. Compare two paths to see where they split. Bars show each chapter’s share of the route. Screen counts exclude welcome and finish. Some screens have several fields.</p><button class="dark" onclick="left=1;right=3;go(2)">Compare Meera & Iqbal →</button></div>'+illustration('welcome')+'</section>';
  for(const retail of [false,true]){
  html+='<h2>'+(retail?'Retailers · separate interview':'Consumers · three shared stories')+'</h2>';
  if(!retail)html+='<div class="key">'+groups.slice(0,5).map((g,i)=>'<span><i style="background:'+colors[i]+'"></i>'+g+'</span>').join('')+'</div>';
  html+='<div class="grid">'+profiles.map(([name,title,desc,,shop],i)=>{
  if(!!shop!==retail)return '';
  const list=route(i).shown;
- return `<button class="card" onclick="choose(${i})"><small>${name} ${edits[i]?'· edited':''}</small><strong>${title}</strong><span>${edits[i]?"Custom answers in use. Reset in Screens to restore this example.":desc}</span>${bar(list)}<div class="row"><span class="badge">${list.length} questions</span><b>View path →</b></div></button>`
+ return `<button class="card" onclick="choose(${i})"><small>${name} ${edits[i]?'· edited':''}</small><strong>${title}</strong><span>${edits[i]?"Custom answers in use. Reset in Screens to restore this example.":desc}</span>${bar(list)}<div class="row"><span class="badge">${screenList(list).length} screens</span><b>View path →</b></div></button>`
  }).join('')+'</div>'
  }
  return html;
 }
 function frame(q,r){
  const {shown,a}=r,n=shown.indexOf(q),v=a[q.id],opts=options(q,a);
- const tiles=q.type==='scene'||'P04 P05 F10 L01 F01 U02 B02 X04 T02'.split(' ').includes(q.id);
- const art=q.type==='scene'?illustration(q.id):q.id==='P04'?'<h3>★ '+v.length+' / 3 stars placed</h3>':q.from?'<p>Choice · '+escapeHTML(a[q.from])+'</p>':chapterArt(q,a);
+ const tiles=tiled(q);
+ const art=q.context?`<p>${escapeHTML(q.context(a))}</p>`:q.type==='scene'?illustration(q.id):q.id==='P04'?'<h3>★ '+v.length+' / 3 stars placed</h3>':q.from?'<p>Choice · '+escapeHTML(a[q.from])+'</p>':chapterArt(q,a);
  const body=opts?'<div class="answers '+(tiles?'tiles':'')+'">'+opts.map((o,j)=>{
  const selected=Array.isArray(v)?v.includes(o):v===o;
  return `<button aria-pressed="${selected}" class="${selected?'picked':''}" onclick="edit('${q.id}',${j})">${escapeHTML(o)}</button>`
  }).join('')+'</div>':`<input aria-label="${q.id} example answer" placeholder="Blank · optional" value="${escapeHTML(v)}" onchange="edit('${q.id}',this.value.trim())">`;
- return `<article id="f${q.id}" class="frame"><div class="row"><small>${n+1} / ${shown.length}</small><small>${q.id} · ${q.type==='multi'?'Multiple':opts?'One choice':'Text'}</small></div>${gates[q.id]?'<div class="reason">'+gates[q.id]+'</div>':''}${art}<h3>${q.text}</h3>${q.optional?'<small>Optional</small>':''}${q.hint?'<p>'+q.hint+'</p>':''}${body}<button class="action" onclick="jump('${shown[n+1]?.id||'finish'}')">${shown[n+1]?'Next · '+shown[n+1].id:'Finish'} →</button></article>`;
+ const childFields=shown.filter(x=>parentOf[x.id]===q.id);
+ const following=shown[n+childFields.length+1];
+ const extra=childFields.map(item=>{
+  const val=a[item.id];
+  const control=item.options?`<select aria-label="${item.id}" class="wide" onchange="edit('${item.id}',+this.value)">${item.options.map((o,j)=>`<option value="${j}" ${o===val?"selected":""}>${escapeHTML(o)}</option>`).join("")}</select>`:`<input aria-label="${item.id}" value="${escapeHTML(val)}" onchange="edit('${item.id}',this.value.trim())">`;
+  return `<div class="line" id="f${item.id}"><small>${item.id}${item.optional?' · Optional':''}</small><p>${item.text}</p>${control}</div>`;
+ }).join("");
+ return `<article id="f${q.id}" class="frame"><div class="row"><small>${screenList(shown).indexOf(q)+1} / ${screenList(shown).length}</small><small>${q.id} · ${q.type==='multi'?'Multiple':opts?'One choice':'Text'}</small></div>${gates[q.id]?'<div class="reason">'+gates[q.id]+'</div>':''}${art}<h3>${q.text}</h3>${q.optional?'<small>Optional</small>':''}${q.hint?'<p>'+q.hint+'</p>':''}${body}${extra}<button class="action" onclick="jump('${following?.id||'finish'}')">${following?'Next · '+following.id:'Finish'} →</button></article>`;
 }
 function journey(){
  const r=route(current),{all,shown,a}=r,skipped=all.filter(q=>!shown.includes(q));
  const shop=profiles[current][4];
- let html=chooser(current,'choose(+this.value)')+`<div class="panel"><div class="row"><h3>${shown.length} questions · ${skipped.length} skipped</h3><button onclick="delete edits[current];draw()">Reset example</button></div><p>${edits[current]?'Customised path. Reset to restore the original example.':profiles[current][2]}</p>${bar(shown)}</div>
- <p class="note">Open a chapter to see its phone screens. Change any sample answer to update the route. Yellow notes explain branching. Unspecified answers use the first available choice. Option order is fixed here.</p>
+ let html=chooser(current,'choose(+this.value)')+`<div class="panel"><div class="row"><h3>${screenList(shown).length} screens · ${shown.length} questions · ${skipped.length} skipped</h3><button onclick="delete edits[current];draw()">Reset example</button></div><p>${edits[current]?'Customised path. Reset to restore the original example.':profiles[current][2]}</p>${bar(shown)}</div>
+ <p class="note">Open a chapter to see its phone screens. Change any sample answer to update the route. Yellow notes explain branching. Unspecified answers use the first available choice. Story and option order are fixed here for comparison. The survey shuffles them.</p>
  <div class="row tools"><button class="dark" onclick="jump(route(current).shown[0].id)">First screen →</button><button onclick="expand(true)">Open all</button><button onclick="expand(false)">Collapse all</button><button onclick="expand(true);print()">Print route</button></div>
  <details id="intro"><summary>Welcome</summary><div class="grid frames"><div class="frame">${illustration('welcome')}<h3>${shop?'Behind the counter':'What would you do?'}</h3>Voluntary participation · Preview only<button class="action" onclick="jump('${shown[0].id}')">Let’s begin →</button></div></div></details>`;
  for(const sec of new Set(shown.map(q=>q.sec))){
  const list=shown.filter(q=>q.sec===sec);
- html+=`<details id="c${sec}"><summary><span>${list.length} Q</span>${labels[sec]} · ${shown.indexOf(list[0])+1}–${shown.indexOf(list.at(-1))+1}</summary><div class="grid frames">${list.map(q=>frame(q,r)).join('')}</div></details>`
+ html+=`<details id="c${sec}"><summary><span>${list.length} Q</span>${labels[sec]} · ${shown.indexOf(list[0])+1}–${shown.indexOf(list.at(-1))+1}</summary><div class="grid frames">${screenList(list).map(q=>frame(q,r)).join('')}</div></details>`
  }
- return html+`<details id="ending"><summary>Finish</summary><div class="grid frames"><article class="frame" id="ffinish">${shop?'':passport(a)}<h3>Thanks for sharing!</h3><p>Preview complete. No answers were sent.</p><button onclick="choose(${current})">Review route ↑</button></article></div></details>
+ return html+`<details id="ending"><summary>Finish</summary><div class="grid frames"><article class="frame" id="ffinish">${shop?'':passport(a)+profileTitle(a)}<h3>Thanks for sharing!</h3><p>Preview complete. No answers were sent.</p><button onclick="choose(${current})">Review route ↑</button></article></div></details>
  <details id="skip"><summary>Skipped screens (${skipped.length})</summary><div class="panel">${skipped.map(q=>'<div class="line"><b>'+q.id+'</b> · '+q.text+'<div class="reason">Shown when '+gates[q.id]+'</div></div>').join('')}</div></details>`;
 }
 function edit(id,j){
@@ -163,13 +147,14 @@ function edit(id,j){
  }
  (edits[current]??={})[id]=value;
  const opened=[...document.querySelectorAll('details[open]')].map(d=>d.id);
- const offset=$('f'+id).getBoundingClientRect().top;
+ const anchor=parentOf[id]||id;
+ const offset=$('f'+anchor).getBoundingClientRect().top;
  draw();
  for(const key of opened)if($(key))$(key).open=true;
- window.scrollBy(0,$('f'+id).getBoundingClientRect().top-offset);
+ window.scrollBy(0,$('f'+anchor).getBoundingClientRect().top-offset);
 }
 function jump(id){
- const f=$('f'+id);f.closest('details').open=true;f.scrollIntoView({block:'start'});
+ const f=$('f'+(parentOf[id]||id));f.closest('details').open=true;f.scrollIntoView({block:'start'});
 }
 function expand(on){document.querySelectorAll('details:not(#skip)').forEach(d=>d.open=on)}
 function compare(){
@@ -197,7 +182,6 @@ function rules(){
  const qs=all.filter(q=>gates[q.id]===reason);
  html+='<div class="line"><h3>'+reason+'</h3>'+qs.map(q=>{
  const i=profiles.findIndex((p,j)=>route(j).shown.includes(q));
- if(q.pack)return '<article class="frame"><small>K01 · Simulation only</small><div class="panel">Product photo placeholder</div><h3>'+q.text+'</h3><div class="answers">'+q.options.map(o=>'<div class="no">○ '+o+'</div>').join('')+'</div><div class="action">Continue → C01</div></article>';
  return i<0?'<p>'+q.id+' · '+q.text+'</p>':`<button onclick="choose(${i});jump('${q.id}')">${q.id} ↗</button>`
  }).join(' ')+'</div>';
  }

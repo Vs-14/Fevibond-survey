@@ -1,32 +1,16 @@
-# Everyday Fixes: Fevibond study (v6)
+# Fevibond · English field pilot (v7)
 
-## Setup
-1. Serve this directory with `python -m http.server 8080`. The default preview stores responses locally. For mobile checks, run `python tests/mobile.py` with Python Playwright and Chromium installed.
-2. Paste `Code.gs` into Apps Script, set the Sheet ID, deploy as a new web app version (access: Anyone).
-3. Put the web app URL in `CONFIG.SHEETS_ENDPOINT`.
-4. Add `assets/products/fevibond.jpg`, or the pack question (K01) is skipped.
-5. Test on a phone and confirm the screen says "submitted" and a row appears in `Data_v6`.
+- [Consumer preview](https://vs-14.github.io/Fevibond-survey/)
+- [Store interview](https://vs-14.github.io/Fevibond-survey/?role=retailer)
+- [Interactive guide](https://vs-14.github.io/Fevibond-survey/paths.html)
+- [Research plan and evidence](RESEARCH.md) and [field checklist](PILOT.md)
 
-## Measures and terms
-| Measure | Source | Definition / base |
-|---|---|---|
-| Top-of-mind awareness | R01 | Fevibond named first, unaided; all respondents |
-| Unaided (spontaneous) awareness | R01 + R02 | Named without prompting; all respondents |
-| Aided awareness | F01 | Selected from list; measured before scenarios |
-| Brand used most often | U04 | Category users |
-| Stated choice by usage occasion | S1–S3 | Not actual purchase |
-| Application association | F03 | Aided-aware |
-| Trial (ever used) | F02 | Aided-aware |
-| Past-12-month (current) / lapsed user | F02 | Aided-aware |
-| Repeat usage (2+ times in 12 months) | F04 | Current users |
-| Ever purchased | F07 | Aided-aware |
-| Consideration (top two boxes) | F08 | Aided-aware |
-| Pack recognition | K01 | Branded pack, so not proof of unaided knowledge |
+This is a prototype. Hindi and field tracking are deferred. Answers stay in the browser with the endpoint blank. New response replaces the current preview. Use a neutral URL before measuring recall. Do not share the guide with participants before interviewing.
 
-Code R01, R02 and U04 by hand, merging spellings (Favibond, फेविबॉन्ड).
+## Development
 
-## Field routes
+Run `python -m http.server 8080` from the repository root. Serve the static files together. There is no bundler. `survey.js` defines all questions, conditional rules and grouped fields. The survey randomises story order once per response. The guide fixes order to make comparisons repeatable. No A/B groups.
 
-The default route gives all consumers three illustrated stories, with static poses for reduced motion. Add `?role=retailer` for a separate shop interview. Each route has its own session. New response starts a fresh record and preserves queued submissions. Preview answers are replaced when you start over.
+After changing survey.js, art.js or guide/template.html run `python guide/build.py` to refresh the portable paths.html. Run `node tests/rules.js`, then `python tests/mobile.py` and `python tests/paths.py` with the server running, Python Playwright and Chromium at /usr/bin/chromium.
 
-Use the v6 client and Apps Script together. See [research notes](RESEARCH.md) for measures, sample design and pilot checks. Avoid brand names in the participant URL or invitation before measuring recall.
+Keep v7 separate from v6. The same IDs can have changed meanings. The existing Apps Script is dormant with its placeholder ID and an empty client endpoint. Data collection needs separate review, a restricted-access data store, consent procedures, retry tests and a deployment decision.

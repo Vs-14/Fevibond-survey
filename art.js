@@ -50,16 +50,15 @@ const drawings = {
     <path class="pop" d="M46 74l-14-3m21-9L41 49m24 5-4-14" />
   `,
   S3: `
-    <ellipse cx="180" cy="181" rx="110" ry="7" stroke="none" fill="#b89ada"/>
-    <path d="M140 80q0-109 80 0" fill="none" stroke-width="14"/>
-    <path d="M140 80q0-109 80 0" fill="none" stroke="#a85837" stroke-width="7"/>
-    <path d="M101 68h158l20 110H82z" fill="#ac5135"/>
-    <path d="M111 76h138l16 94H95z" fill="none" stroke="ivory" stroke-width="2" stroke-dasharray="4 5"/>
-    <path d="M100 64h160l7 46q-80 27-174 0z" fill="#e17949"/>
-    <rect x="165" y="109" width="30" height="27" rx="5" fill="#ffcf42"/>
-    <g class="peel"><path d="M259 65l7 45-48 10 8-22-2-15 21-4z" fill="#754433"/>
-    <path d="M259 65q-8 35-41 55l6-37 20-4z" fill="#ffe1aa"/></g>
-    <path class="pop" d="M278 67l12-11m-9 24 17-4m-15 17 11 4"/>
+    <ellipse cx="179" cy="178" rx="114" ry="10" stroke="none" fill="#b89ada"/>
+    <path fill="#f87054" d="M91 69h176v104H91z"/>
+    <path fill="#ffd35c" d="M81 49h196v32H81z"/>
+    <path fill="#fff6dd" d="M151 50h54v30h-54z"/>
+    <path d="M178 55C110 38 131 2 174 40Q213 0 229 27Q232 47 178 55Z" fill="#ff805b"/>
+    <circle cx="178" cy="48" r="11" fill="#ffcf42"/>
+    <g class="ribbon"><path fill="#72e2c6" d="M88 97H269Q275 113 269 130H88Q84 116 88 97Z"/>
+    <path d="M94 104H264M94 123H264" stroke-width="2" stroke-dasharray="4 6"/></g>
+    <path class="pop" d="M284 143l16-3m-17 15 17 6m-22 3 8 11" fill="none"/>
   `
 };
 function illustration(id) {
@@ -78,7 +77,7 @@ function passport(answers) {
 function chapterArt(q, answers) {
   if (q.id === "P04") return '<div id="coins" aria-live="polite"></div>';
   if (q.id === "P05") return '<small>★ Your shortlist · Final pick</small>';
-  if (q.from || q.id === "X01") return passport(answers);
+  if (q.from || q.id === "S04") return passport(answers);
   if (["B01","T01","F15"].includes(q.id)) return `<svg class="counter" viewBox="0 0 340 100" aria-hidden="true">
     <g stroke="#182638" stroke-width="3" stroke-linejoin="round">
       <path fill="#70dbbd" d="M105 21h130v73H105z"/>

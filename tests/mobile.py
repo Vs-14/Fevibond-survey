@@ -1,59 +1,63 @@
-"""Run against a preview served on localhost:8080."""
+"""Run every guide persona through the preview DOM at phone width."""
 from playwright.sync_api import sync_playwright
 
-with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path="/usr/bin/chromium", args=["--no-sandbox"])
-    for route in ["current", "unaware", "retailer", "lapsed", "never"]:
-        page = browser.new_page(viewport={"width": 360, "height": 800},
-                                reduced_motion="reduce" if route == "unaware" else "no-preference")
-        page.set_default_timeout(3000)
+URL = "http://localhost:8080/"
+with sync_playwright() as w:
+    browser = w.chromium.launch(executable_path="/usr/bin/chromium", args=["--no-sandbox"])
+    guide = browser.new_page()
+    guide.goto(URL+"paths.html")
+    fixtures = guide.evaluate("""profiles.map(([name,,,,retail],i)=>({
+        name,retail:!!retail,answers:route(i).a,order:screenList(route(i).shown).map(q=>q.id)
+    }))""")
+    for i, case in enumerate(fixtures):
+        page = browser.new_page(viewport={"width":360,"height":780},
+                                reduced_motion="reduce" if i==0 else "no-preference")
         errors = []
-        page.on("pageerror", lambda e: errors.append(str(e)))
-        page.goto("http://localhost:8080/?role=" + route)
+        page.on("pageerror",lambda error:errors.append(str(error)))
+        page.set_default_timeout(3000)
+        page.goto(URL + ("?role=retailer" if case["retail"] else ""))
+        page.wait_for_selector("#start")
+        page.evaluate("s.orders.stories=['S1','S2','S3']; questions=questionnaire(retail,s.orders.stories)")
         page.click("#start")
         original = page.evaluate("s.id")
-        seen = []
-        choices = {"F01": "Fevibond", "B02": "Stationery shop", "B05": "No",
-                   "B07": "Changed my mind", "F16": "Couldn’t find it"}
-        if route == "unaware":
-            choices.update(F01="None of these", U01="No", B01="No")
-        if route == "lapsed":
-            choices.update(F02="Used it, but more than 12 months ago")
-        if route == "never":
-            choices.update(F02="Never used it", F07="No")
-        while page.locator("#next").count():
-            q = page.evaluate("s.current")
-            assert q not in seen and page.evaluate("document.body.scrollWidth <= innerWidth"), q
-            seen.append(q)
-            if q in ("S1", "S2", "S3"):
-                assert page.is_visible(".stage")
-                assert page.is_visible("#replay") == (route != "unaware")
-                if route != "unaware":
-                    page.dispatch_event("#replay", "click")
-            if q == "P04":
-                for i in range(4):
-                    page.locator("label").nth(i).evaluate("el => el.click()")
-                assert page.locator(".placed").count() == 3
-            elif q in choices:
-                page.get_by_text(choices[q], exact=True).evaluate("el=>el.closest('label').click()")
-            elif page.locator("label").count():
-                page.locator("label").first.evaluate("el=>el.click()")
-            page.dispatch_event("#next", "click")
-        assert page.evaluate("s.done")
-        if route != "retailer":
-            assert {"S1", "S2", "S3", "P05", "X04"} <= set(seen)
-            assert ("F10" in seen) == (route in ("current", "lapsed"))
-            assert ("F14" in seen) == (route == "lapsed")
-            assert ("B08" in seen) == (route != "unaware")
-            assert ("F06" in seen) == (route == "never")
-        else:
-            assert "T10" in seen and "D00" not in seen
+        page.reload()
+        result = page.evaluate("""({answers,order})=>{
+            function fill(el,value){
+              el.value=value;
+              el.dispatchEvent(new Event("input",{bubbles:true}));
+            }
+            for(const id of order){
+              if(s.current!==id)throw Error('Expected '+id+' got '+s.current);
+              if(document.body.scrollWidth>innerWidth) throw Error("Overflow "+id);
+              if(/^S[123]$/.test(id)){
+                if(!document.querySelector(".stage svg")) throw Error("No illustration");
+                if(Boolean($("replay").offsetWidth)===matchMedia("(prefers-reduced-motion:reduce)").matches) throw Error("Replay state");
+                $("replay").click();
+              }
+              if($("text"))fill($("text"),answers[id]);
+              else for(const value of [answers[id]].flat()){
+                const input=[...document.querySelectorAll("[name=answer]")].find(el=>el.value===value);
+                if(!input)throw Error("Missing "+id+" "+value);
+                input.click();
+              }
+              for(const key of pairs[id]||[]){
+                if(key in answers){
+                  if(!$("field-"+key)||$("field-"+key).hidden) throw Error("Hidden "+key);
+                  fill($(key),answers[key]);
+                }
+              }
+              $("next").click();
+              if(!s.done&&id===s.current) throw Error(id+" "+$("q-error").textContent);
+            }
+            return {done:s.done,a:s.answers};
+        }""",case)
+        assert result["done"] and not errors,(case["name"],errors)
+        for key,val in case['answers'].items():
+            actual=result['a'][key]
+            assert (sorted(val)==sorted(actual) if isinstance(val,list) else val==actual),key
         page.reload()
         page.click("#new")
-        assert page.is_visible("#start") and page.evaluate("s.id") != original
-        assert page.evaluate("s.answers") == {}
-        page.click("#start")
-        assert page.evaluate("s.current") == seen[0]
-        assert not errors, errors
-        print(route, len(seen), "OK", flush=True)
+        assert page.is_visible("#start") and page.evaluate("s.id")!=original
+        assert page.evaluate("s.answers")=={}
+        print(case["name"],len(case["order"]),"screens OK",flush=True)
         page.close()

@@ -7,7 +7,7 @@ function doPost(e) {
     const p = JSON.parse(e.postData.contents);
     if (!p.participantId || !p.answers) throw new Error("Missing fields");
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-    const sh = ss.getSheetByName("Data_v6") || ss.insertSheet("Data_v6");
+    const sh = ss.getSheetByName("Data_v7") || ss.insertSheet("Data_v7");
     const row = {};
     ["participantId","seq","studyVersion","role","status","lastQuestion","segment","packShown","reducedMotion","startedAt","updatedAt"].forEach(k => row[k] = p[k]);
     Object.keys(p.answers).forEach(k => row[k] = [].concat(p.answers[k]).join(" | "));

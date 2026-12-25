@@ -6,8 +6,8 @@ with sync_playwright() as w:
  p.on("pageerror",lambda e: print('ERROR',e))
  p.goto('http://localhost:8080/paths.html')
  print(p.evaluate('profiles.map((x,i)=>[x[0],route(i).shown.length])'))
- assert p.evaluate('schemas.flat().filter(q=>!profiles.some((_,i)=>route(i).shown.includes(q))||q.show&&!gates[q.id]).map(q=>q.id)')==["K01"]
- for i in range(13):
+ assert p.evaluate('schemas.flat().filter(q=>!profiles.some((_,i)=>route(i).shown.includes(q))||q.show&&!gates[q.id]).map(q=>q.id)')==[]
+ for i in range(15):
   p.evaluate(f'choose({i});expand(true)')
   assert p.evaluate('document.body.scrollWidth<=innerWidth'),i
  p.evaluate('choose(1);jump("F01")')
@@ -16,7 +16,6 @@ with sync_playwright() as w:
  p.evaluate('go(2)')
  p.evaluate('go(3)')
  assert p.evaluate('document.body.scrollWidth<=innerWidth')
- assert "simulation only" in p.locator("body").inner_text().lower()
  p.evaluate('choose(7);jump("B01")')
- p.locator("#fB01 .answers button").nth(1).click()
+ p.locator("#fB01 .answers button").nth(2).click()
  assert p.locator("#fB08").count()==0
