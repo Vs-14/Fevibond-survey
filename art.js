@@ -1,0 +1,69 @@
+// Original vector illustrations. The resting pose always shows the full problem.
+const drawings = {
+  welcome: `
+    <ellipse cx="193" cy="182" rx="111" ry="9" fill="#248e81" stroke="none"/>
+    <path d="M167 141l-8 33m55-31 9 31" stroke-width="9"/>
+    <path fill="ivory" d="M166 166q-33-10-38 13l36 3zm50 0q33-10 38 13l-36 3z"/>
+    <path d="M135 85q-32 0-39 34m149-27q33 7 42-31" fill="none" stroke-width="8"/>
+    <g transform="rotate(-9 190 100)">
+    <rect x="133" y="35" width="116" height="121" rx="12" fill="#f66d47"/>
+    <rect x="128" y="30" width="116" height="121" rx="12" fill="ivory"/>
+    <rect x="124" y="24" width="116" height="121" rx="12" fill="#ffcf42"/>
+    <path d="M139 26v115" stroke-width="2"/>
+    <path d="M117 43h15m-15 20h15m-15 20h15m-15 20h15m-15 20h15" stroke-width="6"/>
+    <path d="M168 72v9m43-9v9" stroke-width="8"/>
+    <path d="M177 94q13 30 27 0z" fill="white"/>
+    <path d="M155 91h8m55 0h8" stroke="#f47a4f" stroke-width="7"/>
+    <path d="M195 126h30" stroke-width="3"/>
+    </g>
+    <g class="wave"><path fill="ivory" d="M279 67q-22-18-12-21l9 4q-9-22 0-22l9 15q-1-25 8-19l2 19q11-18 16-10 0 13-17 36z"/></g>
+    <g transform="rotate(-26 94 117)"><rect x="85" y="55" width="18" height="86" rx="4" fill="#ff805b"/><path d="M85 139l9 25 9-25zM85 70h18" fill="#fff4cf"/></g>
+    <circle cx="96" cy="119" r="12" fill="ivory"/>
+    <path d="M47 34l5 14 14 5-14 5-5 14-5-14-14-5 14-5zm260 78 6 17 17 6-17 6-6 17-6-17-17-6 17-6z" fill="#fff596"/>
+    <path d="M37 121l10 6m-16 11 12-1m276-65 11-6m-10 18 13 3" stroke="ivory"/>
+  `,
+  S1: `
+    <ellipse cx="180" cy="177" rx="121" ry="8" stroke="none" fill="#e8b348"/>
+    <g transform="translate(0 -18)">
+    <g class="sole">
+      <path fill="#fff9e3" d="M72 139l210-9 16-8q14 32-44 35H78q-10 0-6-18z"/>
+      <path d="M83 154v-5m13 5v-5m13 5v-5m13 5v-5m119 5v-5m13 4v-5m13 3v-5m12 1v-5" stroke-width="3"/>
+    </g>
+    <path fill="#ff704d" d="M72 139q-7-30 4-79 4-14 19-4 30 29 54-9l12-7q38 44 84 46 52 2 53 36-14 21-110 17z"/>
+    <path fill="#fff9e3" d="M231 85q-29 14-24 54 74 0 91-17-2-35-67-37zM73 83q36 4 38 56H72q-5-16 1-56z"/>
+    <path fill="none" d="M76 69q42 39 81-9M115 131h81q0-27 22-45" stroke-dasharray="4 5" stroke-width="2"/>
+    <path d="M162 57l-19 18m34-7-18 18m35-9-17 17" stroke-width="10"/>
+    <path d="M162 57l-19 18m34-7-18 18m35-9-17 17" stroke="ivory" stroke-width="5"/>
+    <circle cx="132" cy="115" r="4"/><circle cx="149" cy="115" r="4"/>
+    </g>
+    <path class="pop" d="M309 116l17-8m-14 21 19 1m-24 11 13 10" stroke="#c03e28"/>
+  `,
+  S2: `
+    <g transform="rotate(8 222 110)">
+    <rect x="150" y="42" width="141" height="127" fill="#b77742"/>
+    <rect x="150" y="36" width="141" height="127" fill="#e6ab69"/>
+    <path d="M159 44h123v110H159z" stroke-dasharray="4 6" fill="none" stroke-width="2"/>
+    </g>
+    <g class="paper"><path d="M65 48l96-22 21 107-94 24z" fill="ivory"/>
+    <circle cx="105" cy="80" r="14" fill="#ffc333"/>
+    <path d="M97 134l18-31 15 6 8-26 27 34z" fill="#50c8ab"/></g>
+    <path class="pop" d="M46 74l-14-3m21-9L41 49m24 5-4-14" />
+  `,
+  S3: `
+    <ellipse cx="180" cy="181" rx="110" ry="7" stroke="none" fill="#b89ada"/>
+    <path d="M140 80q0-109 80 0" fill="none" stroke-width="14"/>
+    <path d="M140 80q0-109 80 0" fill="none" stroke="#a85837" stroke-width="7"/>
+    <path d="M101 68h158l20 110H82z" fill="#ac5135"/>
+    <path d="M111 76h138l16 94H95z" fill="none" stroke="ivory" stroke-width="2" stroke-dasharray="4 5"/>
+    <path d="M100 64h160l7 46q-80 27-174 0z" fill="#e17949"/>
+    <rect x="165" y="109" width="30" height="27" rx="5" fill="#ffcf42"/>
+    <g class="peel"><path d="M259 65l7 45-48 10 8-22-2-15 21-4z" fill="#754433"/>
+    <path d="M259 65q-8 35-41 55l6-37 20-4z" fill="#ffe1aa"/></g>
+    <path class="pop" d="M278 67l12-11m-9 24 17-4m-15 17 11 4"/>
+  `
+};
+function illustration(id) {
+  return `<svg class="art ${id}" viewBox="0 0 360 200" aria-hidden="true">
+    <g stroke="#182638" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="#182638">${drawings[id]}</g>
+  </svg>`;
+}
