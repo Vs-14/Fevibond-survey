@@ -18,7 +18,6 @@ let returnToGlue;
 // Temporary navigation guard only. Never added to a survey record.
 const shownGames = new Set();
 function continuePreview(answers, back, avatar) {
-  shownGames.clear();
   returnToGlue = back;
   s = fresh();
   s.answers = answers;
@@ -126,7 +125,11 @@ function render() {
       <button id="start" class="btn btn-primary">Let's begin <span>→</span></button>
       <p class="note">Taking part is voluntary. You can stop anytime. ${CONFIG.SHEETS_ENDPOINT ? "We save your answers as you go, including incomplete responses." : "Preview only. Answers stay in this browser."} Please leave out personal details.</p>`;
     $("start").onclick = () => {
-      if (rebuilding) return startOpening($("screen"), () => { s = fresh(); render(); }, continuePreview);
+      if (rebuilding) {
+        // Revisiting the glue-use question is still part of the same response.
+        shownGames.clear();
+        return startOpening($("screen"), () => { s = fresh(); render(); }, continuePreview);
+      }
       s.current = questions[0].id;
       s.startedAt = new Date().toISOString();
       sync();

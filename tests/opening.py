@@ -98,7 +98,7 @@ with sync_playwright() as w:
             page.locator(".glue .pick").first.tap()
             page.wait_for_selector("#prompt")
         if width!=320:
-            for pos,i in enumerate([0,2,1] if width==768 else [0,1,2]):
+            for pos,i in enumerate([0,2,1] if width==768 else [2,1,0]):
                 page.wait_for_selector('.projects')
                 assert page.locator('.projects .pick').count()==3
                 assert not page.locator('select').count()
@@ -116,7 +116,7 @@ with sync_playwright() as w:
                     page.tap('#back')
                     if i==0: page.tap('#back')
                     assert page.locator('.projects .pick').nth(i).get_attribute('aria-pressed')=='true'
-            assert page.evaluate('!("L09" in s.answers)')
+            assert page.evaluate('"L09" in s.answers') == (width==390)
             samples=page.locator('.samples .pick')
             assert samples.count()==9 and "Not sure" not in samples.all_inner_texts()
             samples.first.tap()
@@ -196,10 +196,11 @@ with sync_playwright() as w:
             page.tap('#next')
             page.wait_for_selector('.album-film')
             page.locator('.packs .pick').first.tap()
-            if width==768: page.tap('#skip-game')
+            if width==768: play_game(page,'photo')
             page.wait_for_selector('.methods')
             page.locator('.methods .pick').nth(1).tap()
             page.tap('#next')
+        assert page.evaluate('shownGames.size===2')
         page.locator('.recap .pick').nth({390:0,768:1,320:2}[width]).tap()
         page.wait_for_function('s.current!=="S04"')
         seen=[]
