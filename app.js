@@ -1,7 +1,7 @@
 /* Capture real occasions before brand prompts. Keep the stories ahead of detailed brand questions. */
 const CONFIG = { SHEETS_ENDPOINT: "", STUDY_VERSION: "v7.0" };
 const retail = new URLSearchParams(location.search).get("role") === "retailer";
-const openingOnly = !retail && new URLSearchParams(location.search).get("preview") !== "full";
+const rebuilding = !retail && new URLSearchParams(location.search).get("preview") !== "full";
 const role = retail ? "retailer" : "consumer";
 const KEY = "ef_v7_" + role + (CONFIG.SHEETS_ENDPOINT ? "" : "_preview");
 const QUEUE = "ef_v7_queue";
@@ -11,9 +11,23 @@ const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { cons
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
 
 const fresh = () => ({ id: "EF-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7),  startedAt: new Date().toISOString(), answers: {}, orders: {stories:shuffle(SCENES.map(row=>row[0]))}, ms: {}, current: "welcome", seq: 0, done: false });
-let s = store.get(KEY) || fresh();
+let s = rebuilding ? fresh() : store.get(KEY) || fresh();
 let questions = questionnaire(retail,s.orders.stories);
-const save = () => store.set(KEY, s);
+const save = () => { if(!rebuilding) store.set(KEY, s); };
+let returnToGlue;
+function continuePreview(answers, back) {
+  returnToGlue = back;
+  s = fresh();
+  s.answers = answers;
+  s.current = uses(answers) ? "L01" : "U05";
+  const full = questionnaire(false,s.orders.stories);
+  questions = full.slice(full.findIndex(q=>q.id==="U01")+1).filter(q=>q.id!=="D02");
+  render();
+}
+function screens(list) {
+  // In the full survey D03 and D04 share the D02 card. Here D03 heads it.
+  return rebuilding ? list.filter(q=>!parentOf[q.id] || q.id==="D03") : screenList(list);
+}
 const visible = () => questions.filter(q => !q.show || q.show(s.answers));
 
 function segment(a) {
@@ -26,7 +40,7 @@ function segment(a) {
 /* Each send carries the full record, so retries and partial responses are safe. */
 let sending = Promise.resolve();
 function sync() {
-  if (!CONFIG.SHEETS_ENDPOINT) return save();
+  if (rebuilding || !CONFIG.SHEETS_ENDPOINT) return save();
   const answers = {};
   visible().forEach(q => { if (q.id in s.answers) answers[q.id] = s.answers[q.id]; });
   const queue = store.get(QUEUE) || {};
@@ -36,7 +50,7 @@ function sync() {
 }
 function flush() {
   return (sending = sending.then(async () => {
-    if (!CONFIG.SHEETS_ENDPOINT) return false;
+    if (rebuilding || !CONFIG.SHEETS_ENDPOINT) return false;
     for (const [id, record] of Object.entries(store.get(QUEUE) || {})) {
       try {
         const res = await fetch(CONFIG.SHEETS_ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(record) });
@@ -57,7 +71,7 @@ function optionsFor(q) {
 }
 
 function render() {
-  const welcome = openingOnly || s.current === "welcome";
+  const welcome = s.current === "welcome";
   document.querySelector(".progress-wrap").hidden = welcome;
   if (welcome) {
     $("screen").innerHTML = `<div class="cover">${illustration("welcome")}</div>
@@ -67,7 +81,7 @@ function render() {
       <button id="start" class="btn btn-primary">Let's begin <span>→</span></button>
       <p class="note">Taking part is voluntary. You can stop anytime. ${CONFIG.SHEETS_ENDPOINT ? "We save your answers as you go, including incomplete responses." : "Preview only. Answers stay in this browser."} Please leave out personal details.</p>`;
     $("start").onclick = () => {
-      if (openingOnly) return startOpening($("screen"), render);
+      if (rebuilding) return startOpening($("screen"), () => { s = fresh(); render(); }, continuePreview);
       s.current = questions[0].id;
       s.startedAt = new Date().toISOString();
       sync();
@@ -76,14 +90,15 @@ function render() {
     return;
   }
   if (s.done) return thanks();
-  const list = screenList(visible());
+  const list = screens(visible());
   let i = list.findIndex(q => q.id === s.current);
   if (i < 0) { i = 0; s.current = list[0].id; }
   const q = list[i], value = s.answers[q.id], shownAt = Date.now();
   const chapters = {profile:"About you",memory:"Your last project",priorities:"Your shortlist",shop:"At the counter",switching:"Other choices",retail:"Shop insights",about:"Getting started", recall:"First thoughts", habits:"Your routine", aided:"Familiar names", fevibond:"Your experience", scenario:"Three little stories", pack:"Recognition", close:"Last thoughts"};
   // Fixed milestones keep branching from moving the progress bar backwards.
-  const steps = screenList(questions);
-  const pct = Math.round(100 * steps.indexOf(q) / steps.length);
+  const steps = screens(questions);
+  const offset = rebuilding ? 4 : 0;
+  const pct = Math.round(100 * (steps.indexOf(q) + offset) / (steps.length + offset));
   $("step-label").textContent = chapters[q.sec]; $("progress-label").textContent = pct + "%"; $("progress-fill").style.width = pct + "%";
 
   const scene = q.type === "scene";
@@ -101,7 +116,7 @@ function render() {
   const art = scene ? `<div class="stage">${illustration(q.id)}<button id="replay" aria-label="Replay animation">↻</button></div>` : "";
   if(q.shelf) body = `<div class="shelf">${body}</div>`;
   /* Back stays inside a section, so later brand names cannot change earlier answers. */
-  const canBack = i > 0 && list[i - 1].sec === q.sec;
+  const canBack = i===0 ? rebuilding : list[i - 1].sec === q.sec;
   $("screen").innerHTML = `${chapterArt(q, s.answers)}${art}${caption}<h2 id="prompt" tabindex="-1">${esc(q.text)}</h2>${q.from ? `<p>You chose <strong>${esc(s.answers[q.from])}</strong></p>` : ""}${q.optional ? "<small>Optional</small>" : ""}${q.hint ? `<p class="hint">${esc(q.hint)}</p>` : ""}${body}<div id="q-error" class="error" role="alert"></div><div class="actions">${canBack ? '<button class="btn btn-secondary" id="back">Back</button>' : ""}<button class="btn btn-primary" id="next">${i === list.length - 1 ? "Finish" : "Continue"} <span>→</span></button></div>`;
 
   document.querySelector("h2").focus({preventScroll:true});
@@ -130,7 +145,7 @@ function render() {
   }; else $("screen").onchange = null;
 
   save();
-  const children = (pairs[q.id] || []).map(id=>questions.find(item=>item.id===id));
+  const children = (rebuilding && q.id==="D03" ? ["D04"] : pairs[q.id] || []).map(id=>questions.find(item=>item.id===id));
   const drafts = {...s.answers};
   const primary = () => {
     if (q.type === "text") return $("text").value.trim();
@@ -161,7 +176,15 @@ function render() {
   $("screen").oninput = children.length ? refresh : null;
   refresh();
   const keepTime = () => { s.ms[q.id] = (s.ms[q.id] || 0) + Date.now() - shownAt; };
-  if (canBack) $("back").onclick = () => { keepTime(); s.current = list[i - 1].id; save(); render(); };
+  if (canBack) $("back").onclick = () => {
+    if(i===0){
+      $("screen").oninput = $("screen").onchange = null;
+      document.querySelector(".progress-wrap").hidden = true;
+      returnToGlue();
+      return;
+    }
+    keepTime(); s.current = list[i - 1].id; save(); render();
+  };
   $("next").onclick = () => {
     refresh();
     const val = drafts[q.id];
@@ -191,7 +214,7 @@ function render() {
       if (item.show && !item.show(s.answers)) delete s.answers[item.id];
     }
     if (q.id === "P04" && !val.includes(s.answers.P05)) delete s.answers.P05;
-    const next = screenList(visible()), j = next.findIndex(x => x.id === q.id) + 1;
+    const next = screens(visible()), j = next.findIndex(x => x.id === q.id) + 1;
     if (j < next.length) s.current = next[j].id; else s.done = true;
     sync(); render(); window.scrollTo(0, 0);
   };
@@ -210,7 +233,7 @@ function thanks() {
     render();
     window.scrollTo(0, 0);
   };
-  if (!CONFIG.SHEETS_ENDPOINT) {
+  if (rebuilding || !CONFIG.SHEETS_ENDPOINT) {
     $("status").textContent = "Preview complete. No answers were sent.";
     $("retry").hidden = true;
     return;
@@ -222,5 +245,5 @@ function thanks() {
 
 }
 
-window.addEventListener("online", flush);
+if(!rebuilding) window.addEventListener("online", flush);
 render();

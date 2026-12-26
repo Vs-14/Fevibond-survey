@@ -38,3 +38,7 @@
  .pick{min-height:125px}
  .pick svg{width:70px}
 }
+.glue-scene{display:block;width:100%;border:2px solid;border-radius:18px;background:#bdeedc;--accent:#ffcc43;margin-bottom:22px}
+.glue .pick{min-height:70px;padding:10px;font-size:22px}
+.glue .pick:nth-child(2){--tile:#ffda70}
+.opening:has(.glue) h2{font-size:clamp(24px,6vw,32px)}

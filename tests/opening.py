@@ -20,17 +20,46 @@ with sync_playwright() as w:
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             if width==390 and os.getenv("CAPTURE"):
                 page.screenshot(path='/workspace/'+group+'.png')
-            buttons.nth(1).tap()
-        assert page.is_visible(".endline button")
+            buttons.nth((0 if width==320 else 2 if width==768 else 1) if group=="gender" else 1).tap()
+        page.wait_for_selector(".glue-scene")
+        page.tap("#previous")
         page.tap("#previous")
         assert page.locator('.age [aria-pressed=true]').inner_text()=='13–17'
-        page.tap("#previous")
-        page.locator(".pick").last.tap()
-        page.wait_for_selector(".age")
-        page.locator(".pick").last.tap()
-        page.wait_for_selector(".place")
-        page.locator(".pick").last.tap()
-        page.tap(".endline button")
+        page.locator(".age .pick").nth({320:0,390:5,768:7}[width]).tap()
+        page.locator(".place .pick").last.tap()
+        page.locator(".glue .pick").first.tap()
+        page.wait_for_selector("#prompt")
+        assert page.evaluate('s.current==="L01" && s.answers.U01==="Yes"')
+        page.tap('#back')
+        page.locator(".glue .pick").last.tap()
+        page.wait_for_selector("#prompt")
+        assert page.evaluate('s.current==="U05" && s.answers.U01==="No"')
+        if width!=320:
+            page.tap('#back')
+            page.locator(".glue .pick").first.tap()
+            page.wait_for_selector("#prompt")
+        seen=page.evaluate("""()=>{
+            let seen=[];
+            while(!s.done){
+              if(seen.includes(s.current))throw Error(s.current);
+              seen.push(s.current);
+              const labels=[...document.querySelectorAll('input[name=answer]')];
+              if(s.current==='D03')labels.find(el=>el.value==='Skilled tradesperson').click();
+              else if(labels.length)labels[0].click();
+              for(const select of document.querySelectorAll('.detail select')){
+                if(!select.closest('.detail').hidden){
+                  select.selectedIndex=1;
+                  select.dispatchEvent(new Event('input',{bubbles:true}));
+                }
+              }
+              $('next').click();
+            }
+            if(!s.answers.D04)throw Error("trade missing");
+            return seen;
+        }""")
+        assert 'D03' in seen and 'D02' not in seen and 'C01' in seen
+        assert ('L01' in seen)==(width!=320) and ('U05' in seen)==(width==320)
+        page.tap("#new")
         assert page.is_visible("#start")
         assert page.evaluate('!localStorage.length')
         page.close()

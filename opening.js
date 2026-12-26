@@ -1,5 +1,5 @@
-// The three-screen prototype keeps its answers in memory only.
-function startOpening(screen, welcome) {
+// This preview keeps its answers in memory only.
+function startOpening(screen, welcome, proceed) {
   const house = `<path fill="#fffaf0" d="M22 46v34h56V46L50 21Z"/>
     <path fill="#ff785b" d="M65 28V15h10v24M10 48 50 13l40 35-7 8-33-28-33 28z"/>
     <path fill="#ffc844" d="M42 80V56h16v24"/><path d="M11 81h78"/>`;
@@ -29,10 +29,10 @@ function startOpening(screen, welcome) {
     [.96, `<path d="M26 48v7" stroke-width="4"/><rect x="10" y="54" width="30" height="21" rx="4" fill="var(--accent)"/>
       <path d="M12 61h26m-13 0v3" stroke-width="3"/>`],
     [.96, `<path d="M45 28h14l-5 7 1 12-6 5-3-6 4-11z" stroke="none" fill="var(--accent)"/>`],
-    [.95, `<path d="M40 14q2-15 18-9l5 4q-11-3-19 12z" stroke="none" fill="ivory"/>
-      <path d="M53 16h12" stroke-width="2" stroke="ivory"/>`],
     [.93, `<path d="M40 13 42 4l10 2 8-2 5 9z" fill="var(--accent)" stroke-width="3"/>
       <path d="M35 14h35" stroke-width="4"/>`],
+    [.95, `<path d="M40 14q2-15 18-9l5 4q-11-3-19 12z" stroke="none" fill="ivory"/>
+      <path d="M53 16h12" stroke-width="2" stroke="ivory"/>`],
     [.89, `<path d="M41 18q-5-14 10-15 9-1 12 7-11-3-20 9Z" fill="ivory" stroke-width="3"/>
       <path d="M69 48q4-10 10-2l3 43" stroke-width="5"/>`]
   ];
@@ -57,7 +57,8 @@ function startOpening(screen, welcome) {
     {key:"place", title:"What connects you to Jamshedpur?",
       options:["I live here","I study here","I live and study here","I work here"],
       art:[house,cap,`<g transform="translate(0 16) scale(.72)">${house}</g>
-        <g transform="translate(37 -1) scale(.65)">${cap}</g>`,work]}
+        <g transform="translate(37 -1) scale(.65)">${cap}</g>`,work]},
+    {key:"glue", title:"Have you used glue in the last 12 months?", options:["Yes","No"]}
   ];
   const answers = [];
   let pending = false;
@@ -81,12 +82,15 @@ function startOpening(screen, welcome) {
     screen.innerHTML = `<div class="stephead">
       <button class="previous" id="previous" aria-label="Go back">← Back</button>
       <small>About you</small>
-      <div class="dots" role="img" aria-label="Step ${index+1} of 3">
+      <div class="dots" role="img" aria-label="Step ${index+1} of ${steps.length}">
         ${steps.map((_,j)=>`<b class="${j===index?'here':j<index?'past':''}"></b>`).join("")}
       </div></div>
       <h2 tabindex="-1">${step.title}</h2>
+      ${step.key==="glue" ? glueScene(answers[0], answers[1], ...stages[answers[1]]) : ""}
       <div class="choices ${step.key}">${tiles}</div>
       <div class="endline" aria-live="polite"></div>`;
+    const scene = screen.querySelector(".glue-scene");
+    if(scene) poseGlue(scene,false,0);
     const back = screen.querySelector("#previous");
     back.onclick = () => { if (!pending) show(index-1); };
     const buttons = screen.querySelectorAll(".pick");
@@ -95,12 +99,19 @@ function startOpening(screen, welcome) {
         if(pending) return;
         answers[index]=i;
         buttons.forEach((b,j)=>b.setAttribute("aria-pressed",i===j));
-        if(index === steps.length-1){
-          const end = screen.querySelector(".endline");
-          end.innerHTML = 'End of preview <button class="previous">Start over ↻</button>';
-          end.querySelector("button").onclick=()=>show(-1);
+        pending=true;
+        if(scene){
+          playGlue(scene,i===0,()=>{
+            screen.classList.remove("opening");
+            const [gender,age,place] = answers;
+            proceed({
+              D02:["Man","Woman","Prefer not to say"][gender],
+              D01:age===0?"Below 13":age===7?"65 and above":steps[1].options[age],
+              D00:steps[2].options[place],
+              U01:step.options[i]
+            },()=>show(index));
+          });
         } else {
-          pending=true;
           setTimeout(()=>show(index+1),300);
         }
       };
