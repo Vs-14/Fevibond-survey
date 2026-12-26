@@ -22,14 +22,15 @@ function continuePreview(answers, back) {
   s.current = uses(answers) ? "L01" : "U05";
   const full = questionnaire(false,s.orders.stories);
   questions = full.slice(full.findIndex(q=>q.id==="U01")+1).filter(q=>q.id!=="D02" && q.id!=="L06");
+  const products = Object.keys(packPhotos);
   const occasion = questions.findIndex(q=>q.id==="L02");
   questions.splice(occasion, 3,
     Q("L09","memory","What inspired your art or craft project most?",
       ["YouTube","Pinterest","Instagram","TV","Family","Other"],
       when("Art & craft only",a=>uses(a) && a.L01==="Art & craft")),
-    M("L02","memory","Which materials were you joining?",materials,project),
-    Q("L03","memory","Which glue did you use?",[...BRANDS,"Hot glue","Loose glue","Other",unsure],
-      {...project,random:BRANDS.length}),
+    M("L02","memory","Which materials were you joining?",materials.filter(m=>m!==unsure),project),
+    Q("L03","memory","Which glue did you use?",[...products,"Hot glue","Loose glue","Other"],
+      {...project,random:products.length}),
     Q("L07","memory","Who suggested the glue?",["Myself","Shopkeeper","Family","Others"],project)
   );
   // A suggestion doesn't tell us who made the decision.

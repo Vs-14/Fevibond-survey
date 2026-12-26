@@ -59,14 +59,20 @@ with sync_playwright() as w:
                     assert page.locator('.projects .pick').nth(i).get_attribute('aria-pressed')=='true'
             assert page.evaluate('!("L09" in s.answers)')
             samples=page.locator('.samples .pick')
+            assert samples.count()==9 and "Not sure" not in samples.all_inner_texts()
             samples.first.tap()
             samples.last.tap()
-            assert page.locator('.samples [aria-pressed=true]').count()==1
+            assert page.locator('.samples [aria-pressed=true]').count()==2
+            samples.first.tap()
+            samples.last.tap()
             for idx in (0,1): samples.nth(idx).tap()
             page.tap('#next')
             assert page.evaluate("s.answers.L02.length===2")
-            assert page.locator('.packs .pick').count()==12
+            assert page.locator('.packs .pick').count()==10
+            page.wait_for_function("[...document.querySelectorAll('.packs img')].filter(i=>i.naturalWidth>0).length===7")
             order=page.locator('.packs .pick span').all_inner_texts()
+            assert order[-3:]==['Hot glue','Loose glue','Other']
+            assert set(order[:7])=={'Fevibond','Camel Paste','Araldite','Fevicol MR','Fevikwik','Loctite 495','Dendrite'}
             page.locator('.packs .pick').first.tap()
             page.wait_for_selector('.people')
             page.tap('#back')

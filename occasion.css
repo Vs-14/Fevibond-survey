@@ -10,15 +10,21 @@
 .occasion :is(.packs,.samples) svg{width:min(15vw,7svh,72px)}
 .occasion .packs .pick{--tile:#fff;background:#fff}
 .occasion .packs .pick:after,.occasion .samples .pick:after{width:17px;line-height:17px;font-size:12px;right:3px;top:3px}
-.occasion .samples .pick:last-child{grid-column:1/-1;flex-direction:row;min-height:46px}
-.occasion .samples .pick:last-child svg{width:28px}
+.occasion .packs .pick:last-child{grid-column:1/-1;flex-direction:row;min-height:46px}
+.occasion .packs .pick:last-child svg{width:28px}
 .occasion .btn:disabled{cursor:default;background:#eee8da}
 @media(max-width:350px){.occasion .packs .pick{font-size:12px;letter-spacing:-.045em}}
 @media(prefers-reduced-motion:no-preference){
- .occasion .pick svg{animation:unpack .48s ease-out backwards}
- .occasion .pick:nth-child(even) svg{animation-delay:.09s}
- .occasion .pick[aria-pressed=true] svg{animation:bob .3s ease-out}
+ .occasion .pick :is(svg,img){animation:unpack .48s ease-out backwards}
+ .occasion .pick:nth-child(even) :is(svg,img){animation-delay:.09s}
+ .occasion .pick[aria-pressed=true] :is(svg,img){animation:bob .3s ease-out}
  .occasion .point{animation:myself 1s ease-in-out 3}
  @keyframes myself{50%{transform:translate(-6px,4px)}}
  @keyframes unpack{0%{transform:translateY(8px) scale(.75) rotate(-8deg)}65%{transform:translateY(-3px) scale(1.05)}}
 }
+
+.occasion .packs .pick img{display:block;width:96%;height:clamp(68px,11svh,115px);object-fit:contain}
+.occasion .packs .pick{justify-content:space-between;gap:6px}
+.occasion .packs .pick:last-child{justify-content:center}
+.occasion .packs .pick:not(:last-child) svg{height:clamp(68px,11svh,115px)}
+.occasion .packs .pick span{text-wrap:balance}

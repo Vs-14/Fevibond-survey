@@ -16,41 +16,20 @@ const occasionArt = {
   Metal:'<path fill="#b5c2cd" fill-rule="evenodd" d="M12 36 30 10h40l18 26v27L70 89H30L12 63ZM34 36a16 13 0 1 0 32 0 16 13 0 1 0-32 0"/><path d="M12 36l18 26h40l18-26M30 62v27m40-27v27"/>',
   "Glass or ceramic":'<path fill="#aee8ff" d="M12 12h45l-6 58H18Z"/><path stroke="white" d="M23 22l3 31"/><path fill="ivory" d="M38 43h36v7q30-1 8 24h-9q-2 13-18 13T38 74Z"/><path d="M74 50v23M47 55h18"/>',
   Other:'<path fill="ivory" d="M10 23h80v51H48L27 89V74H10Z"/><path stroke-width="10" d="M32 49h.1m18 0h.1m18 0h.1"/>',
-  "Not sure":'<circle cx="50" cy="50" r="39" fill="ivory"/><path stroke-width="8" d="M36 38c0-21 36-17 28 3-4 10-14 7-14 18m0 13v1"/>',
   "Hot glue":'<path d="M13 33h76" stroke-width="10"/><path fill="#ffbb38" d="M17 23h58v24H59l8 35H48L37 47H17Z"/><path d="M20 47 10 69h20M57 82q15 16 34 0"/>',
   "Loose glue":'<rect x="18" y="25" width="64" height="62" rx="10" fill="ivory"/><rect x="15" y="13" width="70" height="18" rx="4" fill="#94a4b7"/><path fill="#76cbfa" d="M50 41Q24 74 50 74T50 41Z"/>'
 };
 occasionArt.Others = occasionArt.Other;
 
-function packArt(name) {
-  const [shape,base,band,cap] = {
-    Fevibond:["tube","#ffdb39","#b52022","#ffdd46"],
-    Dendrite:["tube","#f24b38","#192740","#fff"],
-    Fevicol:["bottle","white","#15529c","#fa882b"],
-    Fevikwik:["sachet","#ffdb34","#124290","#215cb0"],
-    Araldite:["pair","#ebf1fa","#134b90","#ff5937"],
-    Camlin:["stick","#f67b38","#b82231","#ffbe38"],
-    UHU:["stick","#ffe232","#191923","#161b26"],
-    Loctite:["bottle","#b3bdcc","#ce2429","#1457ac"]
-  }[name];
-  const outline = {
-    tube:'<path d="M23 8h54l-8 68H31Z"/><path d="M23 15h54"/>',
-    bottle:'<path d="M38 25q0 8-15 14v45q0 8 8 8h38q8 0 8-8V39Q62 33 62 25Z"/>',
-    stick:'<rect x="29" y="21" width="42" height="71" rx="5"/><path d="M29 81h42"/>',
-    sachet:'<path d="M21 7h58v86H21Z"/><path d="M21 16h58M21 85h58"/>',
-    pair:'<path d="M19 17h30l-3 73H23ZM51 17h30l-4 73H55Z"/><path d="M51 17h30l-4 73H55Z" fill="#77b6fd"/>'
-  };
-  const lid = {
-    tube:'<rect x="36" y="76" width="28" height="16" rx="3"/>',
-    stick:'<rect x="27" y="7" width="46" height="22" rx="4"/>',
-    bottle:'<path d="M35 26V16h8l3-10h8l3 10h8v10Z"/>',
-    sachet:'<path d="M21 7h58v9H21Z"/>',
-    pair:'<path d="M25 17V6h17v11Zm33 0V6h17v11Z"/>'
-  };
-  return `<g stroke-width="3"><g fill="${base}">${outline[shape]}</g><g fill="${cap}">${lid[shape]}</g>
-    <g transform="translate(50 ${shape==="bottle"?56:47}) rotate(-7)">
-    <rect x="-36" y="-12" width="72" height="24" rx="3" fill="${band}" stroke-width="2"/>
-    <text text-anchor="middle" y="5" font-size="${name.length>6?13:16}" font-weight="900" fill="white" stroke="none">${name}</text></g></g>`;
+const packPhotos = {
+  Fevibond:"fevibond", "Camel Paste":"camel", Araldite:"araldite",
+  "Fevicol MR":"fevicol", Fevikwik:"fevikwik", "Loctite 495":"loctite", Dendrite:"dendrite"
+};
+
+function tilePicture(label) {
+  const photo = packPhotos[label];
+  if (photo) return `<img src="packs/${photo}.png" alt="" draggable="false">`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none">${occasionArt[label]}</svg>`;
 }
 
 function occasionTiles(screen,q,options,value,back,choose) {
@@ -65,7 +44,7 @@ function occasionTiles(screen,q,options,value,back,choose) {
     ${many?'<p>Tap all that apply.</p>':""}
     <div class="choices ${grid}">${options.map(label=>`
       <button class="pick" aria-pressed="${picked.includes(label)}">
-        <svg viewBox="0 0 100 100" aria-hidden="true" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none">${occasionArt[label] || packArt(label)}</svg>
+        ${tilePicture(label)}
         <span>${esc(label)}</span>
       </button>`).join("")}</div>
     ${many?'<div class="actions"><button class="btn btn-primary" id="next">Continue <span>→</span></button></div>':""}</div>`;
@@ -85,8 +64,7 @@ function occasionTiles(screen,q,options,value,back,choose) {
       setTimeout(()=>choose(label),300);
     } else {
       if (picked.includes(label)) picked = picked.filter(v=>v!==label);
-      else if (label===unsure) picked = [label];
-      else picked = [...picked.filter(v=>v!==unsure),label];
+      else picked.push(label);
       next.disabled = !picked.length;
     }
     buttons.forEach((b,j)=>b.setAttribute("aria-pressed",picked.includes(options[j])));
