@@ -1,6 +1,7 @@
 # Fevibond · English field pilot (v7)
 
-- [Consumer preview](https://vs-14.github.io/Fevibond-survey/)
+- [Three-question opening preview](https://vs-14.github.io/Fevibond-survey/) keeps choices in memory only. Run `python tests/opening.py` for this route.
+- [Previous full consumer pilot](https://vs-14.github.io/Fevibond-survey/?preview=full)
 - [Store interview](https://vs-14.github.io/Fevibond-survey/?role=retailer)
 - [Interactive guide](https://vs-14.github.io/Fevibond-survey/paths.html)
 - [Research plan and evidence](RESEARCH.md) and [field checklist](PILOT.md)

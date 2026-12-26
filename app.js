@@ -1,6 +1,7 @@
 /* Capture real occasions before brand prompts. Keep the stories ahead of detailed brand questions. */
 const CONFIG = { SHEETS_ENDPOINT: "", STUDY_VERSION: "v7.0" };
 const retail = new URLSearchParams(location.search).get("role") === "retailer";
+const openingOnly = !retail && new URLSearchParams(location.search).get("preview") !== "full";
 const role = retail ? "retailer" : "consumer";
 const KEY = "ef_v7_" + role + (CONFIG.SHEETS_ENDPOINT ? "" : "_preview");
 const QUEUE = "ef_v7_queue";
@@ -56,7 +57,7 @@ function optionsFor(q) {
 }
 
 function render() {
-  const welcome = s.current === "welcome";
+  const welcome = openingOnly || s.current === "welcome";
   document.querySelector(".progress-wrap").hidden = welcome;
   if (welcome) {
     $("screen").innerHTML = `<div class="cover">${illustration("welcome")}</div>
@@ -66,6 +67,7 @@ function render() {
       <button id="start" class="btn btn-primary">Let's begin <span>→</span></button>
       <p class="note">Taking part is voluntary. You can stop anytime. ${CONFIG.SHEETS_ENDPOINT ? "We save your answers as you go, including incomplete responses." : "Preview only. Answers stay in this browser."} Please leave out personal details.</p>`;
     $("start").onclick = () => {
+      if (openingOnly) return startOpening($("screen"), render);
       s.current = questions[0].id;
       s.startedAt = new Date().toISOString();
       sync();

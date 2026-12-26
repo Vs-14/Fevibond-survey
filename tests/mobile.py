@@ -15,7 +15,7 @@ with sync_playwright() as w:
         errors = []
         page.on("pageerror",lambda error:errors.append(str(error)))
         page.set_default_timeout(3000)
-        page.goto(URL + ("?role=retailer" if case["retail"] else ""))
+        page.goto(URL + ("?role=retailer" if case["retail"] else "?preview=full"))
         page.wait_for_selector("#start")
         page.evaluate("s.orders.stories=['S1','S2','S3']; questions=questionnaire(retail,s.orders.stories)")
         page.click("#start")
