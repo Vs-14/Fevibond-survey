@@ -12,22 +12,52 @@ function startOpening(screen, welcome) {
     ${dress ? '<path fill="ivory" d="M41 37h18l10 31H31z"/>' : '<rect x="37" y="36" width="26" height="29" rx="7" fill="ivory"/>'}
     <circle cx="50" cy="20" r="10" fill="currentColor"/>
     </g>`;
-  const symbol = `<g stroke-width="6"><circle cx="50" cy="63" r="22" fill="ivory"/>
-    <path d="M50 41V10M36 18l28 16M36 34l28-16"/></g>`;
-  const travel = `<path d="M40 30V18h20v12M33 78v6m34-6v6" stroke-width="6"/>
-    <rect x="14" y="30" width="72" height="48" rx="9" fill="#ffbd48"/>
-    <path d="M30 32v44m40-44v44"/>
-    <path d="m42 49 15-5 5 13-15 5z" fill="ivory"/>
-    <path d="M74 13v11m-6-6h12M21 17v6m-3-3h6" stroke-width="3"/>`;
+  const work = `<path d="M37 31V20q0-3 3-3h20q3 0 3 3v11" stroke-width="6"/>
+    <rect x="12" y="31" width="76" height="51" rx="8" fill="#f69645"/>
+    <path d="M12 48q38 19 76 0V37q0-6-7-6H19q-7 0-7 6z" fill="#ffcc43"/>
+    <rect x="43" y="52" width="14" height="13" rx="3" fill="ivory"/>`;
+
+  // Walking figures share a baseline. The age label remains the accessible name.
+  const stages = [
+    [.69, `<path d="M39 16q11-19 24-2l9 1" fill="var(--accent)"/>
+      <path d="M70 56Q90 16 76 19" stroke-width="2"/>
+      <ellipse cx="80" cy="10" rx="9" ry="12" fill="var(--accent)"/>`],
+    [.83, `<rect x="22" y="32" width="17" height="29" rx="6" fill="var(--accent)"/>
+      <path d="M24 47h12M36 31q14-14 20 9" stroke-width="3"/>`],
+    [.91, `<path d="M28 10 52 2l25 8-25 8z" fill="var(--accent)" stroke-width="3"/>
+      <path d="M30 11v16" stroke-width="3"/>`],
+    [.96, `<path d="M26 48v7" stroke-width="4"/><rect x="10" y="54" width="30" height="21" rx="4" fill="var(--accent)"/>
+      <path d="M12 61h26m-13 0v3" stroke-width="3"/>`],
+    [.96, `<path d="M45 28h14l-5 7 1 12-6 5-3-6 4-11z" stroke="none" fill="var(--accent)"/>`],
+    [.95, `<path d="M40 14q2-15 18-9l5 4q-11-3-19 12z" stroke="none" fill="ivory"/>
+      <path d="M53 16h12" stroke-width="2" stroke="ivory"/>`],
+    [.93, `<path d="M40 13 42 4l10 2 8-2 5 9z" fill="var(--accent)" stroke-width="3"/>
+      <path d="M35 14h35" stroke-width="4"/>`],
+    [.89, `<path d="M41 18q-5-14 10-15 9-1 12 7-11-3-20 9Z" fill="ivory" stroke-width="3"/>
+      <path d="M69 48q4-10 10-2l3 43" stroke-width="5"/>`]
+  ];
+  function walker([scale,detail],i) {
+    const skirt = answers[0] === 1;
+    const stride = i===0 ? "M48 54 36 73 18 67M49 54 63 66 68 87" :
+      "M48 54 42 73 26 86M49 54 60 71 66 90";
+    return `<g class="walker" transform="translate(${50*(1-scale)} ${95*(1-scale)}) scale(${scale})">
+      <g stroke-width="10"><path d="${stride}"/>
+      <path d="M48 32 29 40 26 50M52 34 62 49 72 45"/></g>
+      <path fill="currentColor" d="${skirt ? 'M45 29q7-5 13 2l6 30H31Z' : 'M43 30q7-5 15 1l-2 26H40Z'}"/>
+      <circle cx="52" cy="16" r="11" fill="currentColor"/>
+      ${skirt && i!==2 ? '<circle cx="40" cy="12" r="5" fill="currentColor"/>' : ''}
+      ${detail}
+    </g>`;
+  }
   const steps = [
-    {key:"gender", title:"What’s your gender?", options:["Male","Female","Non-binary","Prefer not to say"],
-      art:[person(false),person(true),symbol]},
+    {key:"gender", title:"What’s your gender?", options:["Male","Female","Prefer not to say"],
+      art:[person(false),person(true)]},
     {key:"age", title:"Which age group are you in?",
       options:["Under 13","13–17","18–24","25–34","35–44","45–54","55–64","65+"]},
     {key:"place", title:"What connects you to Jamshedpur?",
-      options:["I live here","I study here","I live and study here","Neither"],
+      options:["I live here","I study here","I live and study here","I work here"],
       art:[house,cap,`<g transform="translate(0 16) scale(.72)">${house}</g>
-        <g transform="translate(37 -1) scale(.65)">${cap}</g>`,travel]}
+        <g transform="translate(37 -1) scale(.65)">${cap}</g>`,work]}
   ];
   const answers = [];
   let pending = false;
@@ -43,7 +73,7 @@ function startOpening(screen, welcome) {
     const step = steps[index];
     screen.classList.add("opening");
     const tiles = step.options.map((label,i)=>{
-      const icon = step.art?.[i];
+      const icon = step.key === "age" ? walker(stages[i],i) : step.art?.[i];
       return `<button class="pick" aria-pressed="${answers[index]===i}">
         ${icon ? `<svg aria-hidden="true" viewBox="0 0 100 100" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">${icon}</svg>` : ""}
         <span>${label}</span></button>`;

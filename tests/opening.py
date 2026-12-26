@@ -9,11 +9,14 @@ with sync_playwright() as w:
         page.set_default_timeout(20000)
         page.goto("http://127.0.0.1:8080/")
         page.tap("#start")
-        for group,n in [('gender',4),('age',8),('place',4)]:
+        for group,n in [('gender',3),('age',8),('place',4)]:
             page.wait_for_selector('.'+group)
             page.wait_for_timeout(400)
             buttons=page.locator('.pick')
             assert buttons.count()==n
+            if group=='gender': assert buttons.all_inner_texts()==['Male','Female','Prefer not to say']
+            if group=='age': assert page.locator('.age svg').count()==8
+            if group=='place': assert buttons.last.inner_text()=='I work here'
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             if width==390 and os.getenv("CAPTURE"):
                 page.screenshot(path='/workspace/'+group+'.png')

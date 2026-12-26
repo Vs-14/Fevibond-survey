@@ -13,28 +13,28 @@
 .pick:nth-child(4n+2){--tile:#ffda70}
 .pick:nth-child(4n+3){--tile:#d7c3ff}
 .pick:nth-child(4n){--tile:#ffc2a7}
-.gender .pick:last-child{background:#fff; text-wrap:balance}
+.gender .pick:last-child{grid-column:1/-1;min-height:62px;background:#fff;padding:14px}
 .place .pick:nth-child(3) span{max-width:10ch}
 .pick[aria-pressed=true],.pick:active{transform:translateY(3px);box-shadow:0 1px var(--ink),inset 0 0 0 3px var(--ink)}
 .pick[aria-pressed=true]:after{content:"✓";position:absolute;right:5px;top:5px;border-radius:100%;background:var(--ink);color:white;font-size:15px;line-height:22px;width:22px}
-.age{row-gap:23px;margin-top:36px}
-.age .pick{background:linear-gradient(var(--tile) 19px,var(--ink) 19px 21px,#fff 21px);border-radius:13px;min-height:clamp(75px,11svh,106px);padding:26px 2px 5px;font-size:clamp(23px,6.3vw,31px);font-variant-numeric:tabular-nums}
-.age .pick:before{content:"";position:absolute;left:20%;top:-9px;width:6px;height:17px;border-radius:5px;background:var(--ink);box-shadow:calc(min(42vw,237px)*.55) 0 var(--ink)}
+.age{gap:13px 12px}
+.age .pick{--accent:#ffcc43;min-height:0;gap:2px;padding:6px 3px 8px;font-size:clamp(19px,5.3vw,25px);font-variant-numeric:tabular-nums;background:color-mix(in srgb,var(--tile) 63%,white)}
+.age .pick:nth-child(even){--accent:#fffaf0}
+.age .pick svg{width:clamp(54px,9.2svh,90px)}
 .age .pick[aria-pressed=true]{background:var(--tile)}
-.age .pick[aria-pressed=true]:after{top:-5px;right:-6px}
 .endline:not(:empty){margin-top:20px;font-weight:650;color:var(--green);font-size:15px}
 @media(prefers-reduced-motion:no-preference){
  .pick{animation:arrive .25s ease-out;transition:transform .15s,box-shadow .15s}
- .age .pick{transform-origin:top;animation:flip .35s ease-out}
+ .age .pick svg{animation:step-in .36s ease-out}
  .pick[aria-pressed=true] svg{animation:bob .3s ease-out}
  @keyframes arrive{from{opacity:0;transform:translateY(8px)}}
- @keyframes flip{from{opacity:0;transform:perspective(240px) rotateX(-40deg)}}
+ @keyframes step-in{0%{opacity:0;transform:translateX(-14px)}55%{transform:translate(-4px,-4px)}}
  @keyframes bob{50%{transform:translateY(-5px) rotate(-8deg)}}
 }
 @media(max-height:690px){
  main:has(.opening){padding-top:10px}
  .opening h2{margin:8px 0 18px}
- .age{margin-top:24px;row-gap:18px}
+ .age{row-gap:11px}.age .pick{padding:3px 2px 6px}.age .pick svg{width:clamp(41px,8svh,55px)}
  .pick{min-height:125px}
  .pick svg{width:70px}
 }
