@@ -1,0 +1,30 @@
+.shoe-film{background:#bdeedc;position:relative;margin-bottom:12px}
+.shoe-film .walk{position:absolute;inset:0;width:100%;height:100%;display:none}
+.shoe-film .walker{transform:translate(150px,100px)}
+.shoe-film .shin{transform-origin:4px 26px}
+.shoe-film .swing{transform-origin:0 -39px}
+.occasion .shoe-actions .pick{min-height:100px;font-size:clamp(15px,4vw,19px)}
+.occasion .shoe-actions .pick:last-child{grid-column:1/-1;flex-direction:row;min-height:66px}
+.occasion .shoe-actions .pick svg{width:min(16vw,62px)}
+.occasion .shoe-actions .pick:last-child svg{width:44px}
+.occasion .shoe-follow .pick{font-size:clamp(14px,4vw,18px);padding:8px;text-wrap:balance}
+.occasion .shoe-follow .reaction{font-size:42px}
+@media(prefers-reduced-motion:no-preference){
+ .shoe-film .walk{display:block;animation:walk-away 1.55s both}
+ .shoe-film .walker{animation:cross 1.5s linear both}
+ .shoe-film .bounce{animation:step-bob .375s ease-in-out 4}
+ .shoe-film .stride,.shoe-film .swing{animation:stride .75s linear 2}
+ .shoe-film .shin{animation:knee .75s linear 2}
+ .shoe-film .stride.far,.shoe-film .swing.near,.shoe-film .far .shin{animation-delay:-.375s;animation-iteration-count:2.5}
+ .shoe-film .S1{animation:closeup .32s 1.35s both}
+ .shoe-film .sole{animation-delay:1.65s;animation-fill-mode:both}
+ .shoe-film .pop{animation-delay:1.65s;animation-fill-mode:both}
+ .shoe-film + .shoe-actions{animation:offer .2s 2.65s both}
+ @keyframes offer{from{visibility:hidden;opacity:0}to{visibility:visible;opacity:1}}
+ @keyframes cross{from{transform:translate(62px,100px)}to{transform:translate(211px,100px)}}
+ @keyframes step-bob{50%{transform:translateY(-4px)}}
+ @keyframes stride{0%,100%{transform:rotate(-21deg)}50%{transform:rotate(21deg)}}
+ @keyframes knee{0%,50%,100%{transform:rotate(0)}70%{transform:rotate(42deg)}}
+ @keyframes walk-away{0%,88%{opacity:1}100%{opacity:0}}
+ @keyframes closeup{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+}

@@ -33,7 +33,29 @@ with sync_playwright() as w:
         page.tap('#back')
         page.locator(".glue .pick").last.tap()
         page.wait_for_selector("#prompt")
-        assert page.evaluate('s.current==="U05" && s.answers.U01==="No"')
+        assert page.evaluate('s.current==="S1" && s.answers.U01==="No"')
+        if width==320:
+            for idx in [0,1]:
+                page.locator('.shoe-actions .pick').nth(idx).tap()
+                page.wait_for_selector('.shoe-follow')
+                assert page.evaluate('s.current')==['S1why','S1new'][idx]
+                page.locator('.shoe-follow .pick').first.tap()
+                page.wait_for_selector('#next')
+                page.tap('#back')
+                page.tap('#back')
+            page.locator('.shoe-actions .pick').last.tap()
+            page.wait_for_selector('.packs')
+            assert page.locator('.packs img').count()==7
+            page.locator('.packs .pick').last.tap()
+            page.wait_for_selector('.shoe-follow')
+            assert page.evaluate('s.current==="S1alt"')
+            page.locator('.shoe-follow .pick').first.tap()
+            page.wait_for_selector('#next')
+            page.tap('#back')
+            page.tap('#back')
+            page.locator('.packs .pick').first.tap()
+            page.wait_for_selector('#next')
+            assert page.evaluate('s.current==="U05" && !s.answers.S1alt && !s.answers.S1why && !s.answers.S1new')
         if width!=320:
             page.tap('#back')
             page.locator(".glue .pick").first.tap()
@@ -120,6 +142,7 @@ with sync_playwright() as w:
         }""")
         assert 'D03' in seen and 'D02' not in seen and 'C01' in seen
         assert ('U05' in seen)==(width==320)
+        assert ('S1' in seen)==(width!=320)
         page.tap("#new")
         assert page.is_visible("#start")
         assert page.evaluate('!localStorage.length')

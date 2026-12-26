@@ -51,7 +51,7 @@ const retailerQuestions=[
 ];
 function storyChoice(a){
  const id={"Shoe sole":"S1","Paper model":"S2","Decorating a box":"S3"}[a.S04];
- return id && (a[id+"p"]||a[id]);
+ return id && (a[id+"alt"]||a[id+"p"]||a[id]);
 }
 function questionnaire(retail,order=SCENES.map(x=>x[0])){
  if(retail)return retailerQuestions;

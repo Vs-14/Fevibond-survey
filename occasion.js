@@ -57,17 +57,26 @@ function occasionTiles(screen,q,options,value,back,choose) {
   let picked = many ? [...(value||[])] : value ? [value] : [];
   let pending = false;
   screen.oninput = screen.onchange = null;
-  const grid = ({L02:"samples",L03:"packs",L08:"alternatives",L05:"outcomes"})[q.id] || "people";
+  const grid = ({S1:"shoe-actions",S1p:"packs",L02:"samples",L03:"packs",L08:"alternatives",L05:"outcomes"})[q.id] || (q.shoe ? "shoe-follow" : "people");
   screen.innerHTML = `<div class="occasion">
     <button class="previous" id="back">← Back</button>
     <h2 id="prompt" tabindex="-1">${esc(q.text)}</h2>
     ${many?'<p>Tap all that apply.</p>':""}
+    ${q.id==="S1"?walkingScene():""}
     <div class="choices ${grid}">${options.map(label=>`
       <button class="pick" aria-pressed="${picked.includes(label)}">
         ${tilePicture(label)}
         <span>${esc(label)}</span>
       </button>`).join("")}</div>
     ${many?'<div class="actions"><button class="btn btn-primary" id="next">Continue <span>→</span></button></div>':""}</div>`;
+  const replay = screen.querySelector("#replay");
+  if (replay) replay.onclick = () => {
+    if (pending) return;
+    for (const animation of screen.querySelector(".shoe-film").getAnimations({subtree:true})) {
+      animation.currentTime = 0;
+      animation.play();
+    }
+  };
   const buttons = screen.querySelectorAll(".pick");
   const next = screen.querySelector("#next");
   if (many) {

@@ -19,7 +19,8 @@ function continuePreview(answers, back) {
   returnToGlue = back;
   s = fresh();
   s.answers = answers;
-  s.current = uses(answers) ? "L01" : "U05";
+  s.current = uses(answers) ? "L01" : "S1";
+  if (!uses(answers)) s.orders.stories = s.orders.stories.filter(id=>id!=="S1");
   const full = questionnaire(false,s.orders.stories);
   questions = full.slice(full.findIndex(q=>q.id==="U01")+1).filter(q=>q.id!=="D02" && q.id!=="L06");
   const products = Object.keys(packPhotos);
@@ -37,6 +38,12 @@ function continuePreview(answers, back) {
     Q("L05","memory","How did the job turn out?",
       ["Still holding","Came apart later","Didn’t stick","Too soon to tell"],project)
   );
+  if (!uses(answers)) {
+    for (const q of questions) {
+      if (q.story) q.caption = q.caption.replace(/^Story (\d+)/, (_,n)=>"Story "+(+n+1));
+    }
+    questions.unshift(...shoeQuestions(products));
+  }
   render();
 }
 function screens(list) {
@@ -109,7 +116,7 @@ function render() {
   let i = list.findIndex(q => q.id === s.current);
   if (i < 0) { i = 0; s.current = list[0].id; }
   const q = list[i], value = s.answers[q.id], shownAt = Date.now();
-  const chapters = {profile:"About you",memory:"Your last project",priorities:"Your shortlist",shop:"At the counter",switching:"Other choices",retail:"Shop insights",about:"Getting started", recall:"First thoughts", habits:"Your routine", aided:"Familiar names", fevibond:"Your experience", scenario:"Three little stories", pack:"Recognition", close:"Last thoughts"};
+  const chapters = {shoe:"Story 1 of 3 · Shoe repair",profile:"About you",memory:"Your last project",priorities:"Your shortlist",shop:"At the counter",switching:"Other choices",retail:"Shop insights",about:"Getting started", recall:"First thoughts", habits:"Your routine", aided:"Familiar names", fevibond:"Your experience", scenario:"Three little stories", pack:"Recognition", close:"Last thoughts"};
   // Fixed milestones keep branching from moving the progress bar backwards.
   const steps = screens(questions);
   const offset = rebuilding ? 4 : 0;
@@ -146,9 +153,14 @@ function render() {
     }, choice => advance({L01:choice}, []));
   }
 
-  if (rebuilding && ["L09","L02","L03","L07","L08","L05"].includes(q.id)) {
+  if (rebuilding && (q.shoe || ["L09","L02","L03","L07","L08","L05"].includes(q.id))) {
     return occasionTiles($("screen"), q, optionsFor(q), value, () => {
       keepTime();
+      if (!i) {
+        document.querySelector(".progress-wrap").hidden = true;
+        returnToGlue();
+        return;
+      }
       s.current = list[i-1].id;
       render();
     }, choice => advance({[q.id]:choice}, []));
@@ -168,7 +180,7 @@ function render() {
   const art = scene ? `<div class="stage">${illustration(q.id)}<button id="replay" aria-label="Replay animation">↻</button></div>` : "";
   if(q.shelf) body = `<div class="shelf">${body}</div>`;
   /* Back stays inside a section, so later brand names cannot change earlier answers. */
-  const canBack = i===0 ? rebuilding : list[i - 1].sec === q.sec;
+  const canBack = i===0 ? rebuilding : list[i - 1].sec === q.sec || (rebuilding && q.id==="U05");
   $("screen").innerHTML = `${chapterArt(q, s.answers)}${art}${caption}<h2 id="prompt" tabindex="-1">${esc(q.text)}</h2>${q.from ? `<p>You chose <strong>${esc(s.answers[q.from])}</strong></p>` : ""}${q.optional ? "<small>Optional</small>" : ""}${q.hint ? `<p class="hint">${esc(q.hint)}</p>` : ""}${body}<div id="q-error" class="error" role="alert"></div><div class="actions">${canBack ? '<button class="btn btn-secondary" id="back">Back</button>' : ""}<button class="btn btn-primary" id="next">${i === list.length - 1 ? "Finish" : "Continue"} <span>→</span></button></div>`;
 
   document.querySelector("h2").focus({preventScroll:true});
