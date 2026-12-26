@@ -159,24 +159,6 @@ with sync_playwright() as w:
             page.locator('.outcomes .pick').first.tap()
             page.wait_for_selector('#next')
             assert page.evaluate('s.current==="F01" && s.answers.L05==="Still holding" && !("L04" in s.answers)')
-        def advance_forms():
-            return page.evaluate("""()=>{
-            let seen=[];
-            while(!s.done && !document.querySelector('.occasion')){
-              if(seen.includes(s.current))throw Error(s.current);
-              seen.push(s.current);
-              const labels=[...document.querySelectorAll('input[name=answer]')];
-              if(labels.length)labels[0].click();
-              for(const select of document.querySelectorAll('.detail select')){
-                if(!select.closest('.detail').hidden){
-                  select.selectedIndex=1;
-                  select.dispatchEvent(new Event('input',{bubbles:true}));
-                }
-              }
-              $('next').click();
-            }
-            return seen;
-        }""")
         brands=page.locator('.brands .pick')
         assert brands.count()==8
         brands.first.tap()
@@ -203,7 +185,6 @@ with sync_playwright() as w:
         assert page.evaluate('shownGames.size===2')
         page.locator('.recap .pick').nth({390:0,768:1,320:2}[width]).tap()
         page.wait_for_function('s.current!=="S04"')
-        seen=[]
         if width!=320:
             reasons=page.locator('.story-reasons .pick')
             assert reasons.count()==6
@@ -236,7 +217,17 @@ with sync_playwright() as w:
                 page.locator('.purchase .pick').nth(1).tap()
                 page.wait_for_function('s.current!=="F07"')
                 assert page.evaluate('s.current!=="F15" && !s.answers.F15')
-        seen+=advance_forms()
+        if width==390:
+            assert page.locator('.frequency .pick').count()==4
+            assert page.locator('.confirmation .pick').count()==3
+            page.locator('.frequency .pick').first.tap()
+            assert page.is_disabled('#next')
+            page.locator('.confirmation .pick').first.tap()
+            page.tap('#next')
+            assert page.evaluate('s.answers.F04==="Once" && s.answers.F19==="Yes" && s.current==="F05"')
+            page.tap('#back')
+            assert page.locator('.usage [aria-pressed=true]').count()==2
+            page.tap('#next')
         if width==768:
             page.locator('.last-use .pick').first.tap()
             page.locator('.use-reasons .pick').first.tap()
@@ -246,7 +237,10 @@ with sync_playwright() as w:
                 page.locator('.lapse .pick').first.tap()
         page.locator('.trial .pick').first.tap()
         page.wait_for_function('s.current!=="X04"')
-        seen+=advance_forms()
+        if width!=320:
+            assert page.locator('.frustrations .pick').count()==6
+            page.locator('.frustrations .pick').first.tap()
+            page.wait_for_selector('.priorities')
         picks=page.locator('.priorities .pick')
         assert picks.count()==6
         picks.first.tap()
@@ -259,12 +253,10 @@ with sync_playwright() as w:
         if width!=320:
             assert page.locator('.finalists .pick').count()==3
             page.locator('.finalists .pick').first.tap()
-            page.wait_for_function('s.current!=="P05"')
-        seen+=advance_forms()
+            page.wait_for_function('s.done')
         assert page.locator(".stamp").count()==2
         assert page.evaluate('s.done && !s.answers.S3 && s.answers.S2p && s.answers.S1')
-        assert ('C01' in seen)==(width!=320)
-        assert page.evaluate('questions.every(q=>q.sec!=="shop" && !["D03","D04","U05","F08","F11"].includes(q.id))')
+        assert page.evaluate('questions.every(q=>q.sec!=="shop" && !["D03","D04","U05","F08","F11","C01","X02"].includes(q.id))')
         page.tap("#new")
         assert page.is_visible("#start")
         assert page.evaluate('!localStorage.length')

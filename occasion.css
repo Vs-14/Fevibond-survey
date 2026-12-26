@@ -63,14 +63,22 @@
 .occasion :is(.sources,.outlets) .reaction{font-size:36px}
 .occasion :is(.confidence,.purchase,.expected) .pick:last-child{grid-column:1/-1;flex-direction:row;min-height:54px;gap:10px}
 .occasion :is(.confidence,.purchase,.expected) .pick:last-child .reaction{font-size:30px}
-.occasion :is(.barriers,.story-reasons,.last-use,.use-reasons,.satisfaction,.lapse) .pick{
+.occasion :is(.frustrations,.barriers,.story-reasons,.last-use,.use-reasons,.satisfaction,.lapse) .pick{
   font-size:clamp(14px,4vw,18px);text-wrap:balance;gap:6px;min-height:clamp(82px,12svh,120px)
 }
-.occasion :is(.barriers,.story-reasons,.last-use,.use-reasons,.satisfaction,.lapse) .reaction{font-size:clamp(32px,9vw,46px)}
-.occasion :is(.barriers,.story-reasons,.last-use,.use-reasons,.lapse) svg{width:40px}
+.occasion :is(.frustrations,.barriers,.story-reasons,.last-use,.use-reasons,.satisfaction,.lapse) .reaction{font-size:clamp(32px,9vw,46px)}
+.occasion :is(.frustrations,.barriers,.story-reasons,.last-use,.use-reasons,.lapse) svg{width:40px}
 .occasion .last-use .pick:last-child{grid-column:1/-1;flex-direction:row;min-height:52px;gap:10px}
 .occasion .use-reasons .pick{min-height:76px}
 
 .occasion .brands .pick:last-child svg{width:28px}
 .occasion .recency .pick:nth-child(3):last-child{grid-column:1/-1;min-height:64px;flex-direction:row}
 .occasion .recency .pick:nth-child(3):last-child .reaction{font-size:34px}
+.usage h2{font-size:clamp(19px,5vw,27px);margin:6px auto 14px}
+.usage #project-prompt{margin-top:24px;font-size:clamp(17px,4.5vw,23px)}
+.usage .confirmation{grid-template-columns:repeat(3,minmax(0,1fr))}
+.usage .pick{gap:6px;min-height:clamp(76px,11svh,106px);font-size:clamp(14px,3.6vw,18px)}
+.usage .reaction{font-size:32px}
+.usage .count-icon{display:grid;place-items:center;min-width:44px;height:34px;border:2px solid;border-radius:10px;background:ivory;font-size:20px}
+.usage .pick[aria-pressed=true] .count-icon{background:#ffcf45}
+.usage .pick:after{width:17px;line-height:17px;font-size:12px;right:3px;top:3px}

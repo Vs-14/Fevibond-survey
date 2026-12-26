@@ -24,9 +24,9 @@ function continuePreview(answers, back, avatar) {
   s.current = uses(answers) ? "L01" : "S1";
   s.orders.stories = ["S1","S2"];
   const full = questionnaire(false,[]);
-  questions = full.slice(full.findIndex(q=>q.id==="U01")+1).filter(q=>q.sec!=="shop" && !["U05","D02","D03","D04","L06","F08","F11"].includes(q.id));
+  questions = full.slice(full.findIndex(q=>q.id==="U01")+1).filter(q=>q.sec!=="shop" && !["U05","D02","D03","D04","L06","F08","F11","X02","C01"].includes(q.id));
   if (!uses(answers)) {
-    questions = questions.filter(q=>!["F04","F19","X02","C01"].includes(q.id));
+    questions = questions.filter(q=>!["F04","F19"].includes(q.id));
   }
   const products = Object.keys(packPhotos);
   const occasion = questions.findIndex(q=>q.id==="L02");
@@ -65,6 +65,8 @@ function continuePreview(answers, back, avatar) {
     options:["No need for it","Prefer another glue","Unsure how to use it","Couldn’t find it","Price","Other"]});
   update("X04", {text:"What would make you try a new glue?",
     options:["Lower price","Free sample","See it work","Someone I trust suggests it","Other","Nothing"],random:4});
+  update("F13", {text:"What frustrates you most about using glue?",
+    options:["Weak hold","Slow drying","Mess or stains","Dries in the pack","Other","Nothing"],random:4});
   update("P04", {options:["Price","Bond strength","Long-lasting result","Drying time","Easy application","Clean finish"],random:6});
   questions.splice(uses(answers) ? recap : 0, 0, ...storyQuestions(products,avatar));
   render();
@@ -190,17 +192,24 @@ function render() {
     }, choice => advance({L01:choice}, []));
   }
 
-  if (rebuilding && (q.storyTile || ["S05","F06","F10","F12","F05","F14","F01","F02","F09","F03","F18","F07","F15","S04","X04","P04","P05","L09","L02","L03","L07","L08","L05"].includes(q.id))) {
-    return occasionTiles($("screen"), q, optionsFor(q), value, () => {
-      keepTime();
-      if (!i) {
-        document.querySelector(".progress-wrap").hidden = true;
-        returnToGlue();
-        return;
-      }
-      s.current = list[i-1].id;
-      render();
-    }, choice => advance({[q.id]:choice}, []));
+  function previousTile() {
+    keepTime();
+    if (!i) {
+      document.querySelector(".progress-wrap").hidden = true;
+      returnToGlue();
+      return;
+    }
+    s.current = list[i-1].id;
+    render();
+  }
+  if (rebuilding && q.id==="F04") {
+    const confirmation=questions.find(item=>item.id==="F19");
+    return usageTiles($("screen"), [q,confirmation], s.answers, previousTile,
+      drafts=>advance(drafts,[confirmation]));
+  }
+  if (rebuilding && (q.storyTile || ["F13","S05","F06","F10","F12","F05","F14","F01","F02","F09","F03","F18","F07","F15","S04","X04","P04","P05","L09","L02","L03","L07","L08","L05"].includes(q.id))) {
+    return occasionTiles($("screen"), q, optionsFor(q), value, previousTile,
+      choice => advance({[q.id]:choice}, []));
   }
   const scene = q.type === "scene";
   const tiles = tiled(q);

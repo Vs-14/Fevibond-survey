@@ -77,6 +77,7 @@ Object.assign(reactions,{
   "Make a model or project":"🏗️","Art or craft":"🎨","Decorate or customise":"🎀",
   "Build or assemble something":"🧱","Repair something":"🛠️",
   "Very satisfied":"😍",Satisfied:"🙂",Neither:"😐",Dissatisfied:"🙁","Very dissatisfied":"😣",
+  "Weak hold":"💔","Slow drying":"⏳","Mess or stains":"🎨","Dries in the pack":"🧴",
   "No need for it":"🤷","Prefer another glue":"⭐","Unsure how to use it":"❓","Switched methods":"🔄",
   "No further need":"✅","Switched products":"🔄","Poor results":"💔","Couldn’t find it":"🔍","Others handle the work":"👥",
   Repair:"🛠️", "Arts and crafts":"🎨",
@@ -97,7 +98,7 @@ function occasionTiles(screen,q,options,value,back,choose) {
   let picked = many ? [...(value||[])] : value ? [value] : [];
   let pending = false;
   screen.oninput = screen.onchange = null;
-  const grid = ({F06:"barriers",S05:"story-reasons",F10:"last-use",F12:"use-reasons",F05:"satisfaction",F14:"lapse",F09:"sources",F03:"samples expected",F18:"confidence",F07:"purchase",F15:"outlets",F01:"brands",S04:"recap",F02:"recency",X04:"trial",P04:"priorities",P05:"finalists",S1:"shoe-actions",S1p:"packs",S2p:"packs",S1alt:"methods",S2alt:"methods",L02:"samples",L03:"packs",L08:"alternatives",L05:"outcomes"})[q.id] || (q.storyTile ? "shoe-follow" : "people");
+  const grid = ({F13:"frustrations",F06:"barriers",S05:"story-reasons",F10:"last-use",F12:"use-reasons",F05:"satisfaction",F14:"lapse",F09:"sources",F03:"samples expected",F18:"confidence",F07:"purchase",F15:"outlets",F01:"brands",S04:"recap",F02:"recency",X04:"trial",P04:"priorities",P05:"finalists",S1:"shoe-actions",S1p:"packs",S2p:"packs",S1alt:"methods",S2alt:"methods",L02:"samples",L03:"packs",L08:"alternatives",L05:"outcomes"})[q.id] || (q.storyTile ? "shoe-follow" : "people");
   screen.innerHTML = `<div class="occasion">
     <button class="previous" id="back">← Back</button>
     <h2 id="prompt" tabindex="-1">${esc(q.text)}</h2>
@@ -151,5 +152,39 @@ function occasionTiles(screen,q,options,value,back,choose) {
     buttons.forEach((b,j)=>b.setAttribute("aria-pressed",picked.includes(options[j])));
   });
   screen.querySelector("h2").focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+
+// Commit both answers together so revisiting the project updates its follow-ups.
+function usageTiles(screen, groups, answers, back, submit) {
+  const drafts = {};
+  const counts = ["1","2–3","4+"];
+  screen.oninput = screen.onchange = null;
+  screen.innerHTML = `<div class="occasion usage">
+    <button class="previous" id="back">← Back</button>
+    ${groups.map((q,index)=>`
+      <h2 id="${index?"project-prompt":"prompt"}" tabindex="-1">${esc(q.text)}</h2>
+      <div class="choices ${index?"confirmation":"frequency"}" role="group" aria-labelledby="${index?"project-prompt":"prompt"}">
+        ${q.options.map((label,i)=>`<button class="pick" aria-label="${esc(label)}">
+          ${!index && counts[i] ? `<span class="count-icon" aria-hidden="true">${counts[i]}</span>` : tilePicture(label)}
+          <span>${esc(label)}</span></button>`).join("")}
+      </div>`).join("")}
+    <div class="actions"><button id="next" class="btn btn-primary" disabled>Continue <span>→</span></button></div>
+  </div>`;
+  const next = $("next");
+  screen.querySelectorAll(".choices").forEach((grid,index)=>{
+    const q = groups[index];
+    const buttons = grid.querySelectorAll(".pick");
+    function select(label) {
+      drafts[q.id] = label;
+      buttons.forEach((button,i)=>button.setAttribute("aria-pressed",q.options[i]===label));
+      next.disabled = !groups.every(item=>drafts[item.id]);
+    }
+    buttons.forEach((button,i)=>button.onclick=()=>select(q.options[i]));
+    select(answers[q.id]);
+  });
+  $("back").onclick = back;
+  next.onclick = ()=>submit(drafts);
+  $("prompt").focus({preventScroll:true});
   window.scrollTo(0,0);
 }
