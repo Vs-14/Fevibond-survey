@@ -15,7 +15,10 @@ let s = rebuilding ? fresh() : store.get(KEY) || fresh();
 let questions = questionnaire(retail,s.orders.stories);
 const save = () => { if(!rebuilding) store.set(KEY, s); };
 let returnToGlue;
+// Temporary navigation guard only. Never added to a survey record.
+const shownGames = new Set();
 function continuePreview(answers, back, avatar) {
+  shownGames.clear();
   returnToGlue = back;
   s = fresh();
   s.answers = answers;
@@ -141,13 +144,14 @@ function render() {
     if (q.id === "P04" && !drafts.P04.includes(s.answers.P05)) delete s.answers.P05;
     const next = screens(visible()), j = next.findIndex(x => x.id === q.id) + 1;
     if (j < next.length) s.current = next[j].id; else s.done = true;
-    const gameSource = uses(s.answers) ? "L03" : "S2p";
-    if (rebuilding && q.id===gameSource && !s.application) {
-      return playApplication($("screen"), () => {
+    const game = q.id==="S1p" ? "shoe" : q.id==="S2p" ? "photo" :
+      q.id==="L03" ? (s.answers.L01==="Repair" ? "shoe" : "photo") : null;
+    if (rebuilding && game && !shownGames.has(game)) {
+      return playApplication($("screen"), game, () => {
         s.current = q.id;
         render();
-      }, result => {
-        s.application = {source:q.id, ...result};
+      }, () => {
+        shownGames.add(game);
         render();
       });
     }

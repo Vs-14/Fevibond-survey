@@ -1,25 +1,26 @@
 from playwright.sync_api import sync_playwright
 import os
 
-def play_game(page, source):
+def play_game(page, game):
     pad=page.locator(".glue-pad")
     pad.wait_for()
     assert page.locator(".game-clock strong").inner_text()=="5.0 s"
     r=pad.bounding_box()
-    if source=="S2p":
+    assert page.locator('.'+game+'-game').count()==1
+    if game=="photo":
         for x,y in [(0.05,0.05),(.95,.05),(.05,.95),(.95,.95)]:
             page.touchscreen.tap(r['x']+r['width']*x,r['y']+r['height']*y)
     else:
-        page.mouse.move(r['x']+9,r['y']+9)
+        page.touchscreen.tap(r['x']+9,r['y']+9)
+        assert page.locator('#back').is_enabled()
+        page.mouse.move(r['x']+r['width']*.2,r['y']+r['height']*.6)
         page.mouse.down()
-        page.mouse.move(r['x']+r['width']-9,r['y']+r['height']-9,steps=6)
+        page.mouse.move(r['x']+r['width']*.8,r['y']+r['height']*.4,steps=6)
         page.mouse.up()
     assert page.locator("#glue-bead").get_attribute("d")
     page.wait_for_selector('.finished')
     page.wait_for_selector('.apply-game',state='detached')
-    result=page.evaluate('s.application')
-    assert result['source']==source and result['duration']==5000
-    assert len(result['cells'])==4 if source=="S2p" else len(result['cells'])>=30
+    assert page.evaluate('!("application" in s) && !document.querySelector("#glue-bead")')
 
 with sync_playwright() as w:
     browser=w.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
@@ -68,6 +69,7 @@ with sync_playwright() as w:
             assert page.locator('.packs img').count()==7
             for idx in (-1,0):
                 page.locator('.packs .pick').nth(idx).tap()
+                if idx==-1: play_game(page,'shoe')
                 page.wait_for_selector('.methods')
                 assert page.evaluate('s.current==="S1alt"')
                 page.locator('.methods .pick').first.tap()
@@ -78,7 +80,7 @@ with sync_playwright() as w:
                     page.tap('#back')
             assert page.evaluate('!s.answers.S1why && !s.answers.S1new')
             page.locator('.packs .pick').last.tap()
-            play_game(page,'S2p')
+            play_game(page,'photo')
             page.wait_for_selector('.methods')
             assert page.locator('.methods .pick').count()==6
             page.locator('.methods .pick').last.tap()
@@ -89,7 +91,7 @@ with sync_playwright() as w:
             page.locator(".glue .pick").first.tap()
             page.wait_for_selector("#prompt")
         if width!=320:
-            for i in range(3):
+            for pos,i in enumerate([0,2,1] if width==768 else [0,1,2]):
                 page.wait_for_selector('.projects')
                 assert page.locator('.projects .pick').count()==3
                 assert not page.locator('select').count()
@@ -103,7 +105,7 @@ with sync_playwright() as w:
                     page.locator('.people .pick').first.tap()
                 page.wait_for_selector('#next')
                 assert page.evaluate('s.current==="L02" && !("L06" in s.answers)')
-                if i<2:
+                if pos<2:
                     page.tap('#back')
                     if i==0: page.tap('#back')
                     assert page.locator('.projects .pick').nth(i).get_attribute('aria-pressed')=='true'
@@ -124,7 +126,7 @@ with sync_playwright() as w:
             assert order[-3:]==['Hot glue','Loose glue','Other']
             assert set(order[:7])=={'Fevibond','Camel Paste','Araldite','Fevicol MR','Fevikwik','Loctite 495','Dendrite'}
             page.locator('.packs .pick').first.tap()
-            play_game(page,'L03')
+            play_game(page,'shoe' if width==768 else 'photo')
             page.wait_for_selector('.people')
             page.tap('#back')
             assert order==page.locator('.packs .pick span').all_inner_texts()
@@ -172,11 +174,16 @@ with sync_playwright() as w:
         }""")
         seen=advance_forms()
         if width!=320:
-            page.locator('.shoe-actions .pick').first.tap()
-            page.wait_for_selector('.shoe-follow')
-            page.locator('.shoe-follow .pick').first.tap()
+            page.locator('.shoe-actions .pick').last.tap()
+            page.wait_for_selector('.packs')
+            page.locator('.packs .pick').first.tap()
+            if width==390: play_game(page,'shoe')
+            page.wait_for_selector('.methods')
+            page.locator('.methods .pick').first.tap()
+            page.tap('#next')
             page.wait_for_selector('.album-film')
             page.locator('.packs .pick').first.tap()
+            if width==768: page.tap('#skip-game')
             page.wait_for_selector('.methods')
             page.locator('.methods .pick').nth(1).tap()
             page.tap('#next')

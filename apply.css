@@ -15,3 +15,8 @@
 .photo-front{pointer-events:none}
 .game-note{margin-top:17px;font-weight:750;color:#086c5a}
 @media(prefers-reduced-motion:no-preference){.finished .photo-card{transition:transform .5s ease-in-out}}
+.shoe-game .photo-front .sole{transform:none;animation:none}
+.shoe-game .photo-front .pop{display:none}
+.shoe-game .photo-card svg{border-radius:14px}
+.shoe-game .photo-card{border-radius:14px}
+.shoe-game .finished .photo-front{background:#9ae2cd}

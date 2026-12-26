@@ -16,8 +16,6 @@ After changing survey.js, art.js or guide/template.html run `python guide/build.
 
 Keep v7 separate from v6. The same IDs can have changed meanings. The existing Apps Script is dormant with its placeholder ID and an empty client endpoint. Data collection needs separate review, a restricted-access data store, consent procedures, retry tests and a deployment decision.
 
-## Backend phase reminder — five-second glue game
+## Engagement games
 
-- Keep the game in preview until data collection is enabled. At the end of the five seconds, the future backend should classify each respondent's application as **corners** or **all over**. Leave skipped games unclassified.
-- The current frontend keeps `s.application` in memory only. `source` is L03 for last-year users and S2p for non-users in the scrapbook story. A completed round has `duration` in milliseconds and unique `cells` from a 40-column by 30-row grid. Cell IDs are zero-based, left to right from the top. They represent the path centre, including taps. Skips have `skipped: true`.
-- Before enabling submissions, agree on corner boundaries and a decision rule using pilot traces. Review edge-only, mixed, sparse and interrupted attempts so they don't get misreported as full coverage. Keep the original game context separate from any later edited glue answer. Document the rule version and test both survey paths. Do not show scores or suggest either strategy to participants.
+The five-second shoe and photo activities are for engagement only. Keep strokes, coverage, completion, skips and game results out of research records and backend submissions. The preview draws each trail temporarily and discards it on leaving the activity. Each activity is offered at most once per run.
