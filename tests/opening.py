@@ -82,6 +82,23 @@ with sync_playwright() as w:
             page.locator('.people .pick').nth(1).tap()
             page.wait_for_selector('#next')
             assert page.evaluate('s.current==="L08" && s.answers.L07==="Shopkeeper"')
+            choices=page.locator('.alternatives .pick')
+            assert choices.count()==6
+            choices.first.tap()
+            choices.nth(2).tap()
+            page.tap('#next')
+            assert page.evaluate('s.current==="L05" && s.answers.L08.length===2')
+            assert page.locator('.outcomes .reaction').count()==4
+            page.tap('#back')
+            assert page.locator('.alternatives [aria-pressed=true]').count()==2
+            choices.last.tap()
+            assert page.locator('.alternatives [aria-pressed=true]').count()==1
+            choices.nth(1).tap()
+            page.tap('#next')
+            assert page.evaluate('s.answers.L08.join()==="Tape"')
+            page.locator('.outcomes .pick').first.tap()
+            page.wait_for_selector('#next')
+            assert page.evaluate('s.current==="B01" && s.answers.L05==="Still holding" && !("L04" in s.answers)')
         seen=page.evaluate("""()=>{
             let seen=[];
             while(!s.done){
@@ -102,7 +119,7 @@ with sync_playwright() as w:
             return seen;
         }""")
         assert 'D03' in seen and 'D02' not in seen and 'C01' in seen
-        assert ('L08' in seen)==(width!=320) and ('U05' in seen)==(width==320)
+        assert ('U05' in seen)==(width==320)
         page.tap("#new")
         assert page.is_visible("#start")
         assert page.evaluate('!localStorage.length')

@@ -1,5 +1,23 @@
 // Original icons share the opening tiles' outline and palette.
 const occasionArt = {
+  "Rubber bands":`<g transform="rotate(-32 50 50)">
+    <ellipse cx="48" cy="39" rx="40" ry="18" stroke-width="12"/>
+    <ellipse cx="48" cy="39" rx="40" ry="18" stroke="#ffbf31" stroke-width="6"/>
+    <ellipse cx="51" cy="63" rx="40" ry="18" stroke-width="12"/>
+    <ellipse cx="51" cy="63" rx="40" ry="18" stroke="#ff7661" stroke-width="6"/></g>`,
+  Tape:`<path fill="#e2983e" d="M35 16h17a32 32 0 0 1 0 64H35Z"/>
+    <circle cx="35" cy="48" r="31" fill="#fff2c6"/><circle cx="35" cy="48" r="17" fill="#ffda70"/>
+    <path d="M36 79h43l15-20H68Q55 79 36 79Z" fill="#fff2c6"/><path d="M66 72l5-7" stroke="#d69935"/>`,
+  Stapler:`<path fill="#91a3b5" d="M13 61h75v15H13zM15 35l68 9-3 13-66-10Z"/>
+    <path fill="#ff7564" d="M9 69V36Q9 17 30 20l55 9q9 2 6 18L28 38v31Z"/>
+    <rect x="8" y="68" width="84" height="13" rx="5" fill="#ff7564"/>
+    <circle cx="19" cy="47" r="4" fill="ivory"/><path d="M31 27l35 6" stroke="ivory"/>`,
+  Sewing:`<path d="M19 26h33v51H19Z" fill="#74e0d1"/>
+    <path d="M20 40l31-6M20 53l31-6M20 65l31-6" stroke="#168c81"/>
+    <g fill="ivory"><rect x="12" y="17" width="47" height="11" rx="5"/><rect x="12" y="75" width="47" height="11" rx="5"/>
+    <path d="M57 91 77 19Q82 6 90 13Q95 17 88 29Z"/></g>
+    <path d="M85 19l-4 9"/><path d="M51 63Q64 66 67 29T84 23" stroke="#a93862"/>`,
+  "Nothing else":'<circle cx="50" cy="50" r="37" fill="ivory"/><path d="M25 25l50 50" stroke-width="7"/>',
   YouTube:'<rect x="7" y="20" width="86" height="60" rx="17" fill="#f32b32"/><path d="M42 35v30l25-15Z" fill="white" stroke="none"/>',
   Pinterest:'<circle cx="50" cy="50" r="41" fill="#db153a"/><path stroke="white" stroke-width="7" d="M32 58C16 20 81 13 73 52Q67 76 48 61M52 43 40 82"/>',
   Instagram:'<defs><linearGradient id="ig" x2=".35" y2="1"><stop stop-color="#6c41d9"/><stop offset=".55" stop-color="#ed3971"/><stop offset="1" stop-color="#ffbb43"/></linearGradient></defs><rect x="11" y="11" width="78" height="78" rx="22" fill="url(#ig)"/><g stroke="white" stroke-width="5"><rect x="23" y="23" width="54" height="54" rx="15"/><circle cx="50" cy="50" r="13"/><circle cx="66" cy="34" r="1"/></g>',
@@ -26,7 +44,9 @@ const packPhotos = {
   "Fevicol MR":"fevicol", Fevikwik:"fevikwik", "Loctite 495":"loctite", Dendrite:"dendrite"
 };
 
+const reactions = {"Still holding":"😄","Came apart later":"😕","Didn’t stick":"😞","Too soon to tell":"🤔"};
 function tilePicture(label) {
+  if (reactions[label]) return `<span class="reaction" aria-hidden="true">${reactions[label]}</span>`;
   const photo = packPhotos[label];
   if (photo) return `<img src="packs/${photo}.png" alt="" draggable="false">`;
   return `<svg viewBox="0 0 100 100" aria-hidden="true" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none">${occasionArt[label]}</svg>`;
@@ -37,7 +57,7 @@ function occasionTiles(screen,q,options,value,back,choose) {
   let picked = many ? [...(value||[])] : value ? [value] : [];
   let pending = false;
   screen.oninput = screen.onchange = null;
-  const grid = many ? "samples" : q.id==="L03" ? "packs" : "people";
+  const grid = ({L02:"samples",L03:"packs",L08:"alternatives",L05:"outcomes"})[q.id] || "people";
   screen.innerHTML = `<div class="occasion">
     <button class="previous" id="back">← Back</button>
     <h2 id="prompt" tabindex="-1">${esc(q.text)}</h2>
@@ -64,7 +84,8 @@ function occasionTiles(screen,q,options,value,back,choose) {
       setTimeout(()=>choose(label),300);
     } else {
       if (picked.includes(label)) picked = picked.filter(v=>v!==label);
-      else picked.push(label);
+      else if (label==="Nothing else") picked = [label];
+      else picked = [...picked.filter(v=>v!=="Nothing else"),label];
       next.disabled = !picked.length;
     }
     buttons.forEach((b,j)=>b.setAttribute("aria-pressed",picked.includes(options[j])));

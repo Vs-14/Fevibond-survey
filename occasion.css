@@ -28,3 +28,12 @@
 .occasion .packs .pick:last-child{justify-content:center}
 .occasion .packs .pick:not(:last-child) svg{height:clamp(68px,11svh,115px)}
 .occasion .packs .pick span{text-wrap:balance}
+.occasion .alternatives .pick:nth-child(n+5){min-height:52px;font-size:clamp(14px,3.7vw,18px);background:white}
+.occasion .alternatives .pick:nth-child(n+5) svg{width:26px}
+.occasion .alternatives .pick:nth-child(-n+4){min-height:clamp(95px,14svh,140px)}
+.occasion .outcomes .pick{min-height:clamp(125px,21svh,178px);gap:12px;text-wrap:balance;padding:10px}
+.reaction{font-size:clamp(48px,14vw,76px);line-height:1.1}
+@media(prefers-reduced-motion:no-preference){
+ .reaction{animation:unpack .46s ease-out}
+ .pick[aria-pressed=true] .reaction{animation:bob .3s ease-out}
+}
