@@ -57,12 +57,12 @@ function occasionTiles(screen,q,options,value,back,choose) {
   let picked = many ? [...(value||[])] : value ? [value] : [];
   let pending = false;
   screen.oninput = screen.onchange = null;
-  const grid = ({S1:"shoe-actions",S1p:"packs",L02:"samples",L03:"packs",L08:"alternatives",L05:"outcomes"})[q.id] || (q.shoe ? "shoe-follow" : "people");
+  const grid = ({S1:"shoe-actions",S1p:"packs",S2p:"packs",S1alt:"methods",S2alt:"methods",L02:"samples",L03:"packs",L08:"alternatives",L05:"outcomes"})[q.id] || (q.storyTile ? "shoe-follow" : "people");
   screen.innerHTML = `<div class="occasion">
     <button class="previous" id="back">← Back</button>
     <h2 id="prompt" tabindex="-1">${esc(q.text)}</h2>
     ${many?'<p>Tap all that apply.</p>':""}
-    ${q.id==="S1"?walkingScene():""}
+    ${q.id==="S1"?walkingScene(q.avatar):q.id==="S2p"?albumScene(q.avatar):""}
     <div class="choices ${grid}">${options.map(label=>`
       <button class="pick" aria-pressed="${picked.includes(label)}">
         ${tilePicture(label)}
@@ -72,7 +72,7 @@ function occasionTiles(screen,q,options,value,back,choose) {
   const replay = screen.querySelector("#replay");
   if (replay) replay.onclick = () => {
     if (pending) return;
-    for (const animation of screen.querySelector(".shoe-film").getAnimations({subtree:true})) {
+    for (const animation of screen.querySelector(".stage").getAnimations({subtree:true})) {
       animation.currentTime = 0;
       animation.play();
     }

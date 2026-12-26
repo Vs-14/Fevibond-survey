@@ -40,30 +40,36 @@ with sync_playwright() as w:
                 page.wait_for_selector('.shoe-follow')
                 assert page.evaluate('s.current')==['S1why','S1new'][idx]
                 page.locator('.shoe-follow .pick').first.tap()
-                page.wait_for_selector('#next')
+                page.wait_for_selector('.album-film')
                 page.tap('#back')
                 page.tap('#back')
             page.locator('.shoe-actions .pick').last.tap()
             page.wait_for_selector('.packs')
             assert page.locator('.packs img').count()==7
+            for idx in (-1,0):
+                page.locator('.packs .pick').nth(idx).tap()
+                page.wait_for_selector('.methods')
+                assert page.evaluate('s.current==="S1alt"')
+                page.locator('.methods .pick').first.tap()
+                page.tap('#next')
+                page.wait_for_selector('.album-film')
+                if idx==-1:
+                    page.tap('#back')
+                    page.tap('#back')
+            assert page.evaluate('!s.answers.S1why && !s.answers.S1new')
             page.locator('.packs .pick').last.tap()
-            page.wait_for_selector('.shoe-follow')
-            assert page.evaluate('s.current==="S1alt"')
-            page.locator('.shoe-follow .pick').first.tap()
-            page.wait_for_selector('#next')
-            page.tap('#back')
-            page.tap('#back')
-            page.locator('.packs .pick').first.tap()
-            page.wait_for_selector('#next')
-            assert page.evaluate('s.current==="U05" && !s.answers.S1alt && !s.answers.S1why && !s.answers.S1new')
+            page.wait_for_selector('.methods')
+            page.locator('.methods .pick').last.tap()
+            page.tap('#next')
+            assert page.evaluate('s.current==="U05" && s.answers.S2alt[0]==="Nothing else"')
         if width!=320:
             page.tap('#back')
             page.locator(".glue .pick").first.tap()
             page.wait_for_selector("#prompt")
         if width!=320:
-            for i in range(4):
+            for i in range(3):
                 page.wait_for_selector('.projects')
-                assert page.locator('.projects .pick').count()==4
+                assert page.locator('.projects .pick').count()==3
                 assert not page.locator('select').count()
                 if i==0 and width==390:
                     page.wait_for_timeout(420)
@@ -75,7 +81,7 @@ with sync_playwright() as w:
                     page.locator('.people .pick').first.tap()
                 page.wait_for_selector('#next')
                 assert page.evaluate('s.current==="L02" && !("L06" in s.answers)')
-                if i<3:
+                if i<2:
                     page.tap('#back')
                     if i==0: page.tap('#back')
                     assert page.locator('.projects .pick').nth(i).get_attribute('aria-pressed')=='true'
@@ -121,9 +127,10 @@ with sync_playwright() as w:
             page.locator('.outcomes .pick').first.tap()
             page.wait_for_selector('#next')
             assert page.evaluate('s.current==="B01" && s.answers.L05==="Still holding" && !("L04" in s.answers)')
-        seen=page.evaluate("""()=>{
+        def advance_forms():
+            return page.evaluate("""()=>{
             let seen=[];
-            while(!s.done){
+            while(!s.done && s.current!=="S1"){
               if(seen.includes(s.current))throw Error(s.current);
               seen.push(s.current);
               const labels=[...document.querySelectorAll('input[name=answer]')];
@@ -137,12 +144,25 @@ with sync_playwright() as w:
               }
               $('next').click();
             }
-            if(!s.answers.D04)throw Error("trade missing");
+            if(s.done && !s.answers.D04)throw Error("trade missing");
             return seen;
         }""")
+        seen=advance_forms()
+        if width!=320:
+            page.locator('.shoe-actions .pick').first.tap()
+            page.wait_for_selector('.shoe-follow')
+            page.locator('.shoe-follow .pick').first.tap()
+            page.wait_for_selector('.album-film')
+            page.locator('.packs .pick').first.tap()
+            page.wait_for_selector('.methods')
+            page.locator('.methods .pick').nth(1).tap()
+            page.tap('#next')
+            seen+=advance_forms()
+        assert page.locator(".stamp").count()==2
+        assert page.evaluate('s.done && !s.answers.S3 && s.answers.S2p && s.answers.S1')
         assert 'D03' in seen and 'D02' not in seen and 'C01' in seen
         assert ('U05' in seen)==(width==320)
-        assert ('S1' in seen)==(width!=320)
+
         page.tap("#new")
         assert page.is_visible("#start")
         assert page.evaluate('!localStorage.length')

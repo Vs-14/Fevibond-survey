@@ -28,3 +28,28 @@
  @keyframes walk-away{0%,88%{opacity:1}100%{opacity:0}}
  @keyframes closeup{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
 }
+.shoe-film,.album-film{--accent:#ffcc43}
+.album-film{margin:0 0 14px}
+.album-film svg{width:100%;display:block}
+.occasion .methods .pick{min-height:clamp(85px,13svh,128px);font-size:clamp(14px,4vw,18px)}
+.occasion .methods .pick svg{width:min(13vw,7svh,62px)}
+.occasion .methods .pick:last-child,.projects .pick:last-child{grid-column:1/-1;flex-direction:row;min-height:54px;gap:10px;background:white}
+.occasion .methods .pick:last-child svg,.projects .pick:last-child svg{width:36px}
+.projects .pick:last-child .examples{display:none}
+@media(prefers-reduced-motion:no-preference){
+ .snapshot{transform-origin:228px 154px;animation:place-photo 2.6s both}
+ .album-arm,.album-finger{transform-origin:var(--shoulder);animation:press-photo 2.6s both}
+ .sparkles{animation:photo-spark 2.6s both}
+ @keyframes place-photo{
+  0%,12%{transform:translate(78px,-55px) rotate(15deg)}
+  45%{transform:translate(28px,-64px) rotate(-7deg)}
+  68%,100%{transform:translate(0,0)}
+ }
+ @keyframes press-photo{
+  0%,12%{transform:translate(0,-1px) rotate(-22deg) scaleX(1.38)}
+  45%{transform:rotate(-18deg)}
+  68%,78%{transform:rotate(31deg) scaleX(.93)}
+  100%{transform:rotate(0)}
+ }
+ @keyframes photo-spark{0%,76%{opacity:0}83%,100%{opacity:1}}
+}

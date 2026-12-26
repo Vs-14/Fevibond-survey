@@ -1,5 +1,5 @@
 // A paper star, card and unbranded bottle keep both outcomes brand neutral.
-function glueScene(gender, age, scale, headwear) {
+function character(gender, age, scale, headwear) {
   const hair = gender === 1 && age !== 2
     ? '<circle cx="40" cy="12" r="5" fill="currentColor"/>' : '';
   const accessories = [
@@ -10,21 +10,28 @@ function glueScene(gender, age, scale, headwear) {
     '<path fill="#ffcd43" d="M163 93h22l-7 10 6 29-10 10-10-10 6-29z"/>',
     '', '', ''
   ];
-  const top = 94 + (1-scale)*66;
+
   const head = age===0 ? '<path d="M39 16q11-19 24-2l9 1" fill="#ffcb47"/>' :
     age===7 ? '<path d="M41 18q-5-14 10-15 9-1 12 7-11-3-20 9Z" fill="ivory" stroke-width="3"/>' :
     [2,5,6].includes(age) ? headwear : "";
-  return `<svg class="glue-scene" viewBox="0 0 350 230" aria-hidden="true" data-top="${top}">
-   <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5" fill="none">
-    <path fill="#bdeedc" d="M0 0H350V230H0z" stroke="none"/>
-    <path d="M21 54l39-39M30 75l15-15M274 80l46-46M290 87l30-30" stroke="#eafff3" stroke-width="6"/>
-    <g transform="translate(174 ${top}) scale(${scale})">
+  return `<g class="avatar" stroke-width="3.5" stroke="currentColor" fill="none">
       <path d="${gender===1?'M-19 1 Q0-11 19 1L48 94H-48Z':'M-30 80V14Q-30-2 0-2Q30-2 30 14V80Z'}" fill="currentColor"/>
       <g transform="translate(-112 -72) scale(2.15)">
        <circle cx="52" cy="16" r="11" fill="currentColor"/>${hair}${head}
        <path stroke="ivory" stroke-width="1.8" d="M48 16v1m8-1v1M49 21q3 3 6 0"/>
       </g>
       <g transform="translate(-174 -94)">${accessories[age]}</g>
+    </g>`;
+}
+
+function glueScene(gender, age, scale, headwear) {
+  const top = 94 + (1-scale)*66;
+  return `<svg class="glue-scene" viewBox="0 0 350 230" aria-hidden="true" data-top="${top}">
+   <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5" fill="none">
+    <path fill="#bdeedc" d="M0 0H350V230H0z" stroke="none"/>
+    <path d="M21 54l39-39M30 75l15-15M274 80l46-46M290 87l30-30" stroke="#eafff3" stroke-width="6"/>
+    <g transform="translate(174 ${top}) scale(${scale})">
+      ${character(gender,age,scale,headwear)}
     </g>
     <path fill="#f2b86d" d="M-5 145h360v90H-5z"/>
     <path d="M-4 215h358M13 160h28m-14 8h26m235 32h36" stroke="#cf884d"/>

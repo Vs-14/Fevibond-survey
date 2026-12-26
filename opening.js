@@ -109,7 +109,7 @@ function startOpening(screen, welcome, proceed) {
               D01:age===0?"Below 13":age===7?"65 and above":steps[1].options[age],
               D00:steps[2].options[place],
               U01:step.options[i]
-            },()=>show(index));
+            },()=>show(index),[gender,age,...stages[age]]);
           });
         } else {
           setTimeout(()=>show(index+1),300);
@@ -138,10 +138,6 @@ function projectTiles(screen, selected, back, choose) {
       <path d="M36 39l-6 13 13 8-9 13 6 14"/>
       <g class="patch" transform-origin="37 59"><rect x="14" y="50" width="46" height="18" rx="9" fill="#ff9679" transform="rotate(-22 37 59)"/>
       <path d="M32 61l10-4m-7-3 4 10" stroke="ivory"/></g>`],
-    ["DIY projects", "Make, decorate or build", `
-      <path fill="ivory" d="M20 44h60v42H20Z"/><path fill="#81decb" d="M31 86V59h17v27Z"/>
-      <path fill="#ffcf42" d="M58 56h13v13H58Z"/>
-      <path class="roof" fill="#ff886d" d="M8 44 50 12l42 32-7 9-35-26-35 26Z"/>`],
     ["Other", "Something else", `
       <path fill="ivory" d="M13 33Q13 19 29 19H71Q87 19 87 35V56Q87 72 71 72H49L28 87l4-15Q13 72 13 56Z"/>
       <circle class="dot" cx="33" cy="46" r="5" fill="#ffbc39"/>

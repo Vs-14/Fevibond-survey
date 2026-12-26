@@ -15,13 +15,13 @@ let s = rebuilding ? fresh() : store.get(KEY) || fresh();
 let questions = questionnaire(retail,s.orders.stories);
 const save = () => { if(!rebuilding) store.set(KEY, s); };
 let returnToGlue;
-function continuePreview(answers, back) {
+function continuePreview(answers, back, avatar) {
   returnToGlue = back;
   s = fresh();
   s.answers = answers;
   s.current = uses(answers) ? "L01" : "S1";
-  if (!uses(answers)) s.orders.stories = s.orders.stories.filter(id=>id!=="S1");
-  const full = questionnaire(false,s.orders.stories);
+  s.orders.stories = ["S1","S2"];
+  const full = questionnaire(false,[]);
   questions = full.slice(full.findIndex(q=>q.id==="U01")+1).filter(q=>q.id!=="D02" && q.id!=="L06");
   const products = Object.keys(packPhotos);
   const occasion = questions.findIndex(q=>q.id==="L02");
@@ -38,12 +38,9 @@ function continuePreview(answers, back) {
     Q("L05","memory","How did the job turn out?",
       ["Still holding","Came apart later","Didn’t stick","Too soon to tell"],project)
   );
-  if (!uses(answers)) {
-    for (const q of questions) {
-      if (q.story) q.caption = q.caption.replace(/^Story (\d+)/, (_,n)=>"Story "+(+n+1));
-    }
-    questions.unshift(...shoeQuestions(products));
-  }
+  const recap = questions.findIndex(q=>q.id==="S04");
+  questions[recap].options = ["Shoe sole","Scrapbook","None of them",unsure];
+  questions.splice(uses(answers) ? recap : 0, 0, ...storyQuestions(products,avatar));
   render();
 }
 function screens(list) {
@@ -97,9 +94,9 @@ function render() {
   document.querySelector(".progress-wrap").hidden = welcome;
   if (welcome) {
     $("screen").innerHTML = `<div class="cover">${illustration("welcome")}</div>
-      ${retail ? `<small>Shopkeeper interview</small><h1>Behind the counter</h1><p>Tell us what customers ask for and what you keep in stock. No customer names, please.</p>` : `<small>Everyday life · 3 mini stories</small>
+      ${retail ? `<small>Shopkeeper interview</small><h1>Behind the counter</h1><p>Tell us what customers ask for and what you keep in stock. No customer names, please.</p>` : `<small>Everyday life · ${rebuilding?2:3} mini stories</small>
       <h1>What would you do?</h1>
-      <p>Tell us about the things you make, decorate or repair. Then choose what you’d do in three short stories. There are no right answers.</p>`}
+      <p>Tell us about the things you make, decorate or repair. Then choose what you’d do in ${rebuilding?"two":"three"} short stories. There are no right answers.</p>`}
       <button id="start" class="btn btn-primary">Let's begin <span>→</span></button>
       <p class="note">Taking part is voluntary. You can stop anytime. ${CONFIG.SHEETS_ENDPOINT ? "We save your answers as you go, including incomplete responses." : "Preview only. Answers stay in this browser."} Please leave out personal details.</p>`;
     $("start").onclick = () => {
@@ -116,7 +113,7 @@ function render() {
   let i = list.findIndex(q => q.id === s.current);
   if (i < 0) { i = 0; s.current = list[0].id; }
   const q = list[i], value = s.answers[q.id], shownAt = Date.now();
-  const chapters = {shoe:"Story 1 of 3 · Shoe repair",profile:"About you",memory:"Your last project",priorities:"Your shortlist",shop:"At the counter",switching:"Other choices",retail:"Shop insights",about:"Getting started", recall:"First thoughts", habits:"Your routine", aided:"Familiar names", fevibond:"Your experience", scenario:"Three little stories", pack:"Recognition", close:"Last thoughts"};
+  const chapters = {shoe:"Story 1 of 2 · Shoe repair",album:"Story 2 of 2 · Scrapbook",profile:"About you",memory:"Your last project",priorities:"Your shortlist",shop:"At the counter",switching:"Other choices",retail:"Shop insights",about:"Getting started", recall:"First thoughts", habits:"Your routine", aided:"Familiar names", fevibond:"Your experience", scenario:rebuilding?"Your two stories":"Three little stories", pack:"Recognition", close:"Last thoughts"};
   // Fixed milestones keep branching from moving the progress bar backwards.
   const steps = screens(questions);
   const offset = rebuilding ? 4 : 0;
@@ -153,7 +150,7 @@ function render() {
     }, choice => advance({L01:choice}, []));
   }
 
-  if (rebuilding && (q.shoe || ["L09","L02","L03","L07","L08","L05"].includes(q.id))) {
+  if (rebuilding && (q.storyTile || ["L09","L02","L03","L07","L08","L05"].includes(q.id))) {
     return occasionTiles($("screen"), q, optionsFor(q), value, () => {
       keepTime();
       if (!i) {
@@ -270,7 +267,7 @@ function thanks() {
   $("step-label").textContent = "Complete"; $("progress-label").textContent = "100%"; $("progress-fill").style.width = "100%";
   $("screen").onchange = null;
   $("screen").oninput = null;
-  $("screen").innerHTML = `${retail ? "" : passport(s.answers) + `<small>3 stories complete</small><h2>${profileTitle(s.answers)}</h2><p>Your top pick was <strong>${esc(s.answers.P05 || s.answers.P04[0])}</strong>.</p>`}<h1>Thanks for sharing!</h1><p class="note" id="status">Sending your response…</p><div class="actions"><button class="btn btn-secondary" id="retry">Retry sending</button><button class="btn btn-primary" id="new">New response</button></div>`;
+  $("screen").innerHTML = `${retail ? "" : passport(s.answers) + `<small>${rebuilding?2:3} stories complete</small><h2>${profileTitle(s.answers)}</h2><p>Your top pick was <strong>${esc(s.answers.P05 || s.answers.P04[0])}</strong>.</p>`}<h1>Thanks for sharing!</h1><p class="note" id="status">Sending your response…</p><div class="actions"><button class="btn btn-secondary" id="retry">Retry sending</button><button class="btn btn-primary" id="new">New response</button></div>`;
   $("new").onclick = () => {
     s = fresh();
     questions = questionnaire(retail,s.orders.stories);

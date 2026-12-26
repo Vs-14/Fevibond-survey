@@ -69,8 +69,8 @@ function illustration(id) {
 
 // Three collectible stamps record participation regardless of the choices made.
 function passport(answers) {
-  return '<div class="passport">' + SCENES.map(([id], i) =>
-    `<div class="stamp ${answers[id] ? "earned" : ""}">${answers[id] ? illustration(id) : i + 1}</div>`
+  return '<div class="passport">' + (rebuilding ? SCENES.slice(0,2) : SCENES).map(([id], i) =>
+    `<div class="stamp ${(answers[id] || answers[id+"p"]) ? "earned" : ""}">${(answers[id] || answers[id+"p"]) ? (rebuilding && id==="S2" ? albumStamp() : illustration(id)) : i + 1}</div>`
   ).join("") + '</div>';
 }
 
