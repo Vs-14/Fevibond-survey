@@ -50,7 +50,7 @@ const retailerQuestions=[
  Q("T10","retail","What would most help you sell Fevibond?",["Customer demand","More reliable supply","Higher margin","Smaller packs","Counter display","Application demonstration","Nothing","Other",unsure])
 ];
 function storyChoice(a){
- const id={"Shoe sole":"S1","Scrapbook":"S2","Paper model":"S2","Decorating a box":"S3"}[a.S04];
+ const id={"Repair":"S1","Arts and crafts":"S2","Shoe sole":"S1","Scrapbook":"S2","Paper model":"S2","Decorating a box":"S3"}[a.S04];
  return id && (a[id+"p"]||a[id]);
 }
 function questionnaire(retail,order=SCENES.map(x=>x[0])){

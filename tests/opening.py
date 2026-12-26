@@ -88,7 +88,7 @@ with sync_playwright() as w:
             assert page.locator('.methods .pick').count()==6
             page.locator('.methods .pick').last.tap()
             page.tap('#next')
-            assert page.evaluate('s.current==="U05" && s.answers.S2alt[0]==="Nothing else"')
+            assert page.evaluate('s.current==="F01" && s.answers.S2alt[0]==="Nothing else"')
         if width!=320:
             page.tap('#back')
             page.locator(".glue .pick").first.tap()
@@ -154,16 +154,15 @@ with sync_playwright() as w:
             assert page.evaluate('s.answers.L08.join()==="Tape"')
             page.locator('.outcomes .pick').first.tap()
             page.wait_for_selector('#next')
-            assert page.evaluate('s.current==="B01" && s.answers.L05==="Still holding" && !("L04" in s.answers)')
+            assert page.evaluate('s.current==="F01" && s.answers.L05==="Still holding" && !("L04" in s.answers)')
         def advance_forms():
             return page.evaluate("""()=>{
             let seen=[];
-            while(!s.done && s.current!=="S1"){
+            while(!s.done && !document.querySelector('.occasion')){
               if(seen.includes(s.current))throw Error(s.current);
               seen.push(s.current);
               const labels=[...document.querySelectorAll('input[name=answer]')];
-              if(s.current==='D03')labels.find(el=>el.value==='Skilled tradesperson').click();
-              else if(labels.length)labels[0].click();
+              if(labels.length)labels[0].click();
               for(const select of document.querySelectorAll('.detail select')){
                 if(!select.closest('.detail').hidden){
                   select.selectedIndex=1;
@@ -172,10 +171,16 @@ with sync_playwright() as w:
               }
               $('next').click();
             }
-            if(s.done && !s.answers.D04)throw Error("trade missing");
             return seen;
         }""")
-        seen=advance_forms()
+        brands=page.locator('.brands .pick')
+        assert brands.count()==8
+        brands.first.tap()
+        brands.last.tap()
+        assert page.locator('.brands [aria-pressed=true]').count()==1
+        if width!=320:
+            brands.filter(has_text='Fevibond').tap()
+        page.tap('#next')
         if width!=320:
             page.locator('.shoe-actions .pick').last.tap()
             page.wait_for_selector('.packs')
@@ -190,12 +195,34 @@ with sync_playwright() as w:
             page.wait_for_selector('.methods')
             page.locator('.methods .pick').nth(1).tap()
             page.tap('#next')
-            seen+=advance_forms()
+        page.locator('.recap .pick').nth({390:0,768:1,320:2}[width]).tap()
+        page.wait_for_function('s.current!=="S04"')
+        seen=advance_forms()
+        assert ('S05' in seen)==(width!=320)
+        page.locator('.recency .pick').nth({390:0,768:1,320:2}[width]).tap()
+        page.wait_for_function('s.current!=="F02"')
+        seen+=advance_forms()
+        page.locator('.trial .pick').first.tap()
+        page.wait_for_function('s.current!=="X04"')
+        seen+=advance_forms()
+        picks=page.locator('.priorities .pick')
+        assert picks.count()==6
+        picks.first.tap()
+        if width!=320:
+            for i in [1,2,3]: picks.nth(i).tap()
+            assert picks.nth(3).get_attribute('aria-pressed')=='false'
+            picks.first.tap()
+            picks.nth(3).tap()
+        page.tap('#next')
+        if width!=320:
+            assert page.locator('.finalists .pick').count()==3
+            page.locator('.finalists .pick').first.tap()
+            page.wait_for_function('s.current!=="P05"')
+        seen+=advance_forms()
         assert page.locator(".stamp").count()==2
         assert page.evaluate('s.done && !s.answers.S3 && s.answers.S2p && s.answers.S1')
-        assert 'D03' in seen and 'D02' not in seen and 'C01' in seen
-        assert ('U05' in seen)==(width==320)
-
+        assert 'C01' in seen
+        assert page.evaluate('questions.every(q=>q.sec!=="shop" && !["D03","D04","U05"].includes(q.id))')
         page.tap("#new")
         assert page.is_visible("#start")
         assert page.evaluate('!localStorage.length')

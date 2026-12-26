@@ -37,3 +37,23 @@
  .reaction{animation:unpack .46s ease-out}
  .pick[aria-pressed=true] .reaction{animation:bob .3s ease-out}
 }
+.occasion .brands .pick{background:white;min-height:clamp(76px,12svh,110px);gap:6px;font-size:clamp(15px,4vw,18px)}
+.occasion .brands .brand-mark{width:min(86%,136px);height:clamp(35px,6svh,56px);border-radius:6px;overflow:hidden}
+.occasion .brands .pick:nth-last-child(2){grid-column:1/-1}
+.occasion .brands .pick:last-child{grid-column:1/-1;min-height:46px;background:#f2f0e8}
+.occasion .brands .pick[aria-pressed=true]{background:#c5f6e9}
+.occasion .brands .pick[aria-pressed=true]:after{top:2px;right:2px}
+.occasion :is(.trial,.priorities,.finalists,.recency,.recap) .pick{font-size:clamp(15px,4.1vw,19px);padding:9px;text-wrap:balance;gap:8px}
+.occasion :is(.trial,.priorities) .pick{min-height:clamp(92px,14svh,138px)}
+.occasion :is(.trial,.priorities) .reaction{font-size:clamp(33px,9vw,51px)}
+.occasion .trial svg{width:48px}
+.occasion :is(.finalists,.recap) .pick:last-child:nth-child(odd){grid-column:1/-1;min-height:90px;flex-direction:row}
+.occasion .recap svg{width:56px}
+.occasion .priorities .pick[aria-pressed=true]:after{content:"★";color:#ffcf45}
+.occasion #coins{justify-content:center}
+.occasion #coins small{letter-spacing:.5px}
+@media(max-height:700px){
+ .occasion .brands .pick{min-height:65px;padding:3px;gap:2px}
+ .occasion .brands .brand-mark{height:33px}
+ .occasion .priorities .pick{min-height:84px}
+}

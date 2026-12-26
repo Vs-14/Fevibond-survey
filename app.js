@@ -25,10 +25,10 @@ function continuePreview(answers, back, avatar) {
   s.current = uses(answers) ? "L01" : "S1";
   s.orders.stories = ["S1","S2"];
   const full = questionnaire(false,[]);
-  questions = full.slice(full.findIndex(q=>q.id==="U01")+1).filter(q=>q.id!=="D02" && q.id!=="L06");
+  questions = full.slice(full.findIndex(q=>q.id==="U01")+1).filter(q=>q.sec!=="shop" && !["U05","D02","D03","D04","L06"].includes(q.id));
   const products = Object.keys(packPhotos);
   const occasion = questions.findIndex(q=>q.id==="L02");
-  questions.splice(occasion, questions.findIndex(q=>q.id==="B01") - occasion,
+  questions.splice(occasion, questions.findIndex(q=>q.id==="F01") - occasion,
     Q("L09","memory","What inspired your art or craft project most?",
       ["YouTube","Pinterest","Instagram","TV","Family","Other"],
       when("Art & craft only",a=>uses(a) && a.L01==="Art & craft")),
@@ -42,13 +42,18 @@ function continuePreview(answers, back, avatar) {
       ["Still holding","Came apart later","Didn’t stick","Too soon to tell"],project)
   );
   const recap = questions.findIndex(q=>q.id==="S04");
-  questions[recap].options = ["Shoe sole","Scrapbook","None of them",unsure];
+  const brands = Object.keys(brandMarks);
+  const update = (id, fields) => Object.assign(questions.find(q=>q.id===id), fields);
+  update("F01", {options:[...brands,NONE], random:brands.length});
+  update("S04", {text:"Which activity did you do most recently?", options:["Repair","Arts and crafts","Others"]});
+  update("X04", {text:"What would make you try a new glue?",
+    options:["Lower price","Free sample","See it work","Someone I trust suggests it","Other","Nothing"],random:4});
+  update("P04", {options:["Price","Bond strength","Long-lasting result","Drying time","Easy application","Clean finish"],random:6});
   questions.splice(uses(answers) ? recap : 0, 0, ...storyQuestions(products,avatar));
   render();
 }
 function screens(list) {
-  // In the full survey D03 and D04 share the D02 card. Here D03 heads it.
-  return rebuilding ? list.filter(q=>!parentOf[q.id] || q.id==="D03" || q.id==="L07" || q.id==="L05") : screenList(list);
+  return rebuilding ? list.filter(q=>!parentOf[q.id] || q.id==="L07" || q.id==="L05") : screenList(list);
 }
 const visible = () => questions.filter(q => !q.show || q.show(s.answers));
 
@@ -164,7 +169,7 @@ function render() {
     }, choice => advance({L01:choice}, []));
   }
 
-  if (rebuilding && (q.storyTile || ["L09","L02","L03","L07","L08","L05"].includes(q.id))) {
+  if (rebuilding && (q.storyTile || ["F01","F02","S04","X04","P04","P05","L09","L02","L03","L07","L08","L05"].includes(q.id))) {
     return occasionTiles($("screen"), q, optionsFor(q), value, () => {
       keepTime();
       if (!i) {
@@ -191,7 +196,7 @@ function render() {
   const art = scene ? `<div class="stage">${illustration(q.id)}<button id="replay" aria-label="Replay animation">↻</button></div>` : "";
   if(q.shelf) body = `<div class="shelf">${body}</div>`;
   /* Back stays inside a section, so later brand names cannot change earlier answers. */
-  const canBack = i===0 ? rebuilding : list[i - 1].sec === q.sec || (rebuilding && q.id==="U05");
+  const canBack = i===0 ? rebuilding : list[i - 1].sec === q.sec;
   $("screen").innerHTML = `${chapterArt(q, s.answers)}${art}${caption}<h2 id="prompt" tabindex="-1">${esc(q.text)}</h2>${q.from ? `<p>You chose <strong>${esc(s.answers[q.from])}</strong></p>` : ""}${q.optional ? "<small>Optional</small>" : ""}${q.hint ? `<p class="hint">${esc(q.hint)}</p>` : ""}${body}<div id="q-error" class="error" role="alert"></div><div class="actions">${canBack ? '<button class="btn btn-secondary" id="back">Back</button>' : ""}<button class="btn btn-primary" id="next">${i === list.length - 1 ? "Finish" : "Continue"} <span>→</span></button></div>`;
 
   document.querySelector("h2").focus({preventScroll:true});
@@ -220,7 +225,7 @@ function render() {
   }; else $("screen").onchange = null;
 
   save();
-  const children = (rebuilding && q.id==="D03" ? ["D04"] : pairs[q.id] || []).map(id=>questions.find(item=>item.id===id));
+  const children = (pairs[q.id] || []).map(id=>questions.find(item=>item.id===id));
   const drafts = {...s.answers};
   const primary = () => {
     if (q.type === "text") return $("text").value.trim();

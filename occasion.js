@@ -45,6 +45,34 @@ const packPhotos = {
 };
 
 const reactions = {"Still holding":"😄","Came apart later":"😕","Didn’t stick":"😞","Too soon to tell":"🤔"};
+// Display the actual wordmarks from the supplied packs. Each viewport uses
+// original image coordinates, centred on the printed brand.
+const brandMarks = {
+  Fevibond:["fevibond",225,225,113,144,68,18,-90],
+  Fevicol:["fevicol",241,321,120,157,61,35,0],
+  Fevikwik:["fevikwik",241,321,119,218,120,34,-90],
+  Dendrite:["dendrite",200,300,81,178,118,31,8],
+  Araldite:["araldite",241,275,114,101,171,33,0],
+  Camel:["camel",241,321,68,127,72,28,-20],
+  Loctite:["loctite",447,447,224,282,100,24,0]
+};
+function brandTile(label) {
+  if(label===NONE) return "";
+  const [file,w,h,x,y,width,height,angle]=brandMarks[label];
+  return `<svg class="brand-mark" aria-hidden="true" viewBox="${-width/2} ${-height/2} ${width} ${height}">
+    <svg x="${-width/2}" y="${-height/2}" width="${width}" height="${height}" overflow="hidden">
+      <image href="packs/${file}.png" width="${w}" height="${h}" transform="translate(${width/2} ${height/2}) rotate(${angle}) translate(${-x} ${-y})"/>
+    </svg>
+  </svg>`;
+}
+
+Object.assign(reactions,{
+  Repair:"🛠️", "Arts and crafts":"🎨",
+  [recent]:"📅", [past]:"🕰️", [never]:"🙅", [unsure]:"🤔",
+  "Lower price":"🏷️","Free sample":"🎁","See it work":"👀","Someone I trust suggests it":"🤝",Nothing:"✋",
+  Price:"💰","Bond strength":"💪","Long-lasting result":"🛡️","Drying time":"⏱️","Easy application":"👌","Clean finish":"✨"
+});
+
 function tilePicture(label) {
   if (reactions[label]) return `<span class="reaction" aria-hidden="true">${reactions[label]}</span>`;
   const photo = packPhotos[label];
@@ -57,15 +85,16 @@ function occasionTiles(screen,q,options,value,back,choose) {
   let picked = many ? [...(value||[])] : value ? [value] : [];
   let pending = false;
   screen.oninput = screen.onchange = null;
-  const grid = ({S1:"shoe-actions",S1p:"packs",S2p:"packs",S1alt:"methods",S2alt:"methods",L02:"samples",L03:"packs",L08:"alternatives",L05:"outcomes"})[q.id] || (q.storyTile ? "shoe-follow" : "people");
+  const grid = ({F01:"brands",S04:"recap",F02:"recency",X04:"trial",P04:"priorities",P05:"finalists",S1:"shoe-actions",S1p:"packs",S2p:"packs",S1alt:"methods",S2alt:"methods",L02:"samples",L03:"packs",L08:"alternatives",L05:"outcomes"})[q.id] || (q.storyTile ? "shoe-follow" : "people");
   screen.innerHTML = `<div class="occasion">
     <button class="previous" id="back">← Back</button>
     <h2 id="prompt" tabindex="-1">${esc(q.text)}</h2>
-    ${many?'<p>Tap all that apply.</p>':""}
+    ${q.id==="F02"||q.max?`<p>${esc(q.hint)}</p>`:many?'<p>Tap all that apply.</p>':""}
+    ${q.max?'<div id="coins" role="status"></div>':""}
     ${q.id==="S1"?walkingScene(q.avatar):q.id==="S2p"?albumScene(q.avatar):""}
     <div class="choices ${grid}">${options.map(label=>`
       <button class="pick" aria-pressed="${picked.includes(label)}">
-        ${tilePicture(label)}
+        ${q.id==="F01"?brandTile(label):tilePicture(label)}
         <span>${esc(label)}</span>
       </button>`).join("")}</div>
     ${many?'<div class="actions"><button class="btn btn-primary" id="next">Continue <span>→</span></button></div>':""}</div>`;
@@ -79,6 +108,12 @@ function occasionTiles(screen,q,options,value,back,choose) {
   };
   const buttons = screen.querySelectorAll(".pick");
   const next = screen.querySelector("#next");
+  function showStars(message="") {
+    if(!q.max) return;
+    $("coins").innerHTML = [1,2,3].map(n=>`<b aria-hidden="true" class="${n<=picked.length?"placed":""}">★</b>`).join("")+
+      `<small>${message || picked.length+" of 3 placed"}</small>`;
+  }
+  showStars();
   if (many) {
     next.disabled = !picked.length;
     next.onclick = () => choose(picked);
@@ -93,8 +128,10 @@ function occasionTiles(screen,q,options,value,back,choose) {
       setTimeout(()=>choose(label),300);
     } else {
       if (picked.includes(label)) picked = picked.filter(v=>v!==label);
-      else if (label==="Nothing else") picked = [label];
-      else picked = [...picked.filter(v=>v!=="Nothing else"),label];
+      else if (q.max && picked.length>=q.max) return showStars("Remove a star first");
+      else if (label==="Nothing else" || label===NONE) picked = [label];
+      else picked = [...picked.filter(v=>v!=="Nothing else" && v!==NONE),label];
+      showStars();
       next.disabled = !picked.length;
     }
     buttons.forEach((b,j)=>b.setAttribute("aria-pressed",picked.includes(options[j])));
