@@ -1,5 +1,6 @@
 // Engagement only. The visible stroke is discarded with the game screen.
 function soleSurface() {
+  const edge = "M350 87C371 111 373 150 359 177";
   return `<defs>
     <path id="sole-shape" d="M25 124C44 81 99 84 154 78C210 73 224 38 293 45C391 55 404 176 338 218C274 258 208 206 148 218C85 232 19 235 15 173Q13 146 25 124Z"/>
     <clipPath id="sole-mask"><use href="#sole-shape"/></clipPath>
@@ -10,7 +11,9 @@ function soleSurface() {
     <use href="#sole-shape" y="12" fill="#ff805e"/>
     <use href="#sole-shape" fill="#fff3cb"/>
     <use href="#sole-shape" fill="url(#rubber-grain)"/>
-    <use href="#sole-shape" fill="none" stroke="#cc9851" stroke-dasharray="6 6" stroke-width="3" transform="translate(200 150) scale(.94 .9) translate(-200 -150)"/>
+    <path id="toe-edge" d="${edge}" fill="none" stroke="#be4826" stroke-width="23" stroke-linecap="round"/>
+    <path d="${edge}" fill="none" stroke="#ffca39" stroke-width="17" stroke-linecap="round"/>
+    <path d="${edge}" fill="none" stroke="#80391e" stroke-width="4" stroke-dasharray="4 10" stroke-linecap="round"/>
   </g>`;
 }
 
@@ -26,12 +29,12 @@ function playApplication(screen, game, back, finish) {
   screen.innerHTML = `<div class="apply-game ${game}-game">
     <div class="stephead"><button class="previous" id="back">← Back</button>
     <small>Quick challenge</small><button id="skip-game" class="previous">Skip</button></div>
-    <h2 id="prompt" tabindex="-1">${shoe?"Glue the sole back on!":"Stick the photo in place!"}</h2>
-    <p>Tap or drag on the ${shoe?"shoe sole":"back of the photo"} to apply glue. Your first touch starts the 5 seconds.</p>
+    <h2 id="prompt" tabindex="-1">${shoe?"Glue the loose toe edge!":"Stick the photo in place!"}</h2>
+    <p>${shoe?"Trace the yellow edge with glue. You have 5 seconds from your first touch on the edge.":"Tap or drag on the back of the photo to apply glue. Your first touch starts the 5 seconds."}</p>
     <div class="game-clock"><div><b></b></div><strong>5.0 s</strong></div>
     <div class="workbench">
       <div class="photo-card">
-        <svg class="glue-pad" viewBox="0 0 400 300" tabindex="0" role="application" aria-label="${shoe?"Shoe sole":"Back of photo"}. Tap or drag to apply glue. With a keyboard use arrows to move, and press or hold Space to apply.">
+        <svg class="glue-pad" viewBox="0 0 400 300" tabindex="0" role="application" aria-label="${shoe?"Loose toe edge. Use left and right arrows along the edge":"Back of photo"}. Tap or drag to apply glue. With a keyboard use arrows to move, and press or hold Space to apply.">
           ${shoe ? soleSurface() : `<defs><pattern id="grain" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".7" fill="#e3dbc9"/></pattern></defs>
           <rect width="400" height="300" fill="#fffef7"/><rect width="400" height="300" fill="url(#grain)"/>`}
           <g class="trail" ${shoe?'clip-path="url(#sole-mask)" transform="rotate(-9 200 150)"':""} fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -64,6 +67,14 @@ function playApplication(screen, game, back, finish) {
   const bar=root.querySelector(".game-clock b"), clock=root.querySelector(".game-clock strong");
   const note=root.querySelector(".game-note"), skip=$("skip-game"), prev=$("back");
   const paths=[...pad.querySelectorAll(".trail path")];
+  // Snap finger input to the same short curve as the visible repair strip.
+  // Interpolate along the curve so a fast swipe never cuts across the sole.
+  const edge = shoe && $("toe-edge");
+  const points = shoe && Array.from({length:41},(_,i)=>{
+    const p=edge.getPointAtLength(edge.getTotalLength()*i/40);
+    return p.matrixTransform(edge.getCTM()).matrixTransform(pad.getCTM().inverse());
+  });
+  let index=0;
   const duration=5000;
   let active=null, end=0, done=false, drawing=false, line="", keyDown=false, x=200, y=150;
   prev.onclick=()=>{ if (!end && !done) back(); };
@@ -82,19 +93,32 @@ function playApplication(screen, game, back, finish) {
   function paint(px,py) {
     if(done || (end && performance.now()>=end)) return;
     if(shoe) {
-      const local = new DOMPoint(px,py).matrixTransform(new DOMMatrix().translate(200,150).rotate(9).translate(-200,-150));
-      if(!$("sole-shape").isPointInFill(local)){lift();return;}
+      let nearest=-1, distance=26;
+      points.forEach((p,i)=>{
+        const d=Math.hypot(px-p.x,py-p.y);
+        if(d<distance){distance=d;nearest=i;}
+      });
+      if(nearest<0){lift();return;}
+      if(drawing){
+        while(index!==nearest){
+          index+=Math.sign(nearest-index);
+          line+=`L${points[index].x} ${points[index].y}`;
+        }
+      }
+      index=nearest;
+      px=points[index].x;
+      py=points[index].y;
     }
     if(!end) {
       end=performance.now()+duration;
       prev.disabled=skip.disabled=true;
-      note.textContent="Apply glue as you normally would";
+      note.textContent=shoe?"Follow the yellow edge":"Apply glue as you normally would";
       tick();
     }
     line+=drawing?`L${px} ${py}`:`M${px} ${py}h.01`;
     paths.forEach(p=>p.setAttribute("d",line));
     drawing=true;
-    $("nozzle").setAttribute("transform",`translate(${px} ${py}) rotate(28)`);
+    $("nozzle").setAttribute("transform",`translate(${px} ${py}) rotate(${shoe?-32:28})`);
     $("nozzle").setAttribute("visibility","visible");
   }
   function point(e) {
@@ -118,8 +142,15 @@ function playApplication(screen, game, back, finish) {
     if(done||active!==null||!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," "].includes(e.key))return;
     e.preventDefault();
     if(e.key===" ")keyDown=true;
-    x=Math.max(0,Math.min(400,x+(e.key==="ArrowLeft"?-20:e.key==="ArrowRight"?20:0)));
-    y=Math.max(0,Math.min(300,y+(e.key==="ArrowUp"?-20:e.key==="ArrowDown"?20:0)));
+    if(shoe){
+      const step=e.key===" " ? 0 : ["ArrowLeft","ArrowUp"].includes(e.key) ? -4 : 4;
+      const target=Math.max(0,Math.min(40,index+step));
+      if(!keyDown)index=target;
+      ({x,y}=points[target]);
+    } else {
+      x=Math.max(0,Math.min(400,x+(e.key==="ArrowLeft"?-20:e.key==="ArrowRight"?20:0)));
+      y=Math.max(0,Math.min(300,y+(e.key==="ArrowUp"?-20:e.key==="ArrowDown"?20:0)));
+    }
     const aim=$("aim");aim.setAttribute("visibility","visible");aim.setAttribute("cx",x);aim.setAttribute("cy",y);
     if(keyDown)paint(x,y);
   };

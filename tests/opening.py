@@ -11,11 +11,14 @@ def play_game(page, game):
         for x,y in [(0.05,0.05),(.95,.05),(.05,.95),(.95,.95)]:
             page.touchscreen.tap(r['x']+r['width']*x,r['y']+r['height']*y)
     else:
-        page.touchscreen.tap(r['x']+9,r['y']+9)
-        assert page.locator('#back').is_enabled()
-        page.mouse.move(r['x']+r['width']*.2,r['y']+r['height']*.6)
+        for x,y in [(.02,.02),(.16,.58),(.5,.5),(.5,.26)]:
+            page.touchscreen.tap(r['x']+r['width']*x,r['y']+r['height']*y)
+            assert page.locator('#back').is_enabled()
+            assert not page.locator('#glue-bead').get_attribute('d')
+        page.mouse.move(r['x']+r['width']*.85,r['y']+r['height']*.22)
         page.mouse.down()
-        page.mouse.move(r['x']+r['width']*.8,r['y']+r['height']*.4,steps=6)
+        page.mouse.move(r['x']+r['width']*.91,r['y']+r['height']*.50,steps=6)
+        assert page.locator('#glue-bead').evaluate('p=>p.getTotalLength()>70')
         page.mouse.up()
     assert page.locator("#glue-bead").get_attribute("d")
     page.wait_for_selector('.finished')
