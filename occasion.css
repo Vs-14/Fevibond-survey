@@ -63,3 +63,10 @@
 .occasion :is(.sources,.outlets) .reaction{font-size:36px}
 .occasion :is(.confidence,.purchase,.expected) .pick:last-child{grid-column:1/-1;flex-direction:row;min-height:54px;gap:10px}
 .occasion :is(.confidence,.purchase,.expected) .pick:last-child .reaction{font-size:30px}
+.occasion :is(.story-reasons,.last-use,.use-reasons,.satisfaction,.lapse) .pick{
+  font-size:clamp(14px,4vw,18px);text-wrap:balance;gap:6px;min-height:clamp(82px,12svh,120px)
+}
+.occasion :is(.story-reasons,.last-use,.use-reasons,.satisfaction,.lapse) .reaction{font-size:clamp(32px,9vw,46px)}
+.occasion :is(.story-reasons,.last-use,.use-reasons,.lapse) svg{width:40px}
+.occasion .last-use .pick:last-child{grid-column:1/-1;flex-direction:row;min-height:52px;gap:10px}
+.occasion .use-reasons .pick{min-height:76px}

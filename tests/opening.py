@@ -183,7 +183,8 @@ with sync_playwright() as w:
         brands.last.tap()
         assert page.locator('.brands [aria-pressed=true]').count()==1
         if width!=320:
-            brands.filter(has_text='Fevibond').tap()
+            assert brands.first.inner_text().strip()==''
+            page.get_by_role('button',name='Fevibond',exact=True).tap()
         page.tap('#next')
         if width!=320:
             page.locator('.shoe-actions .pick').last.tap()
@@ -201,8 +202,12 @@ with sync_playwright() as w:
             page.tap('#next')
         page.locator('.recap .pick').nth({390:0,768:1,320:2}[width]).tap()
         page.wait_for_function('s.current!=="S04"')
-        seen=advance_forms()
-        assert ('S05' in seen)==(width!=320)
+        seen=[]
+        if width!=320:
+            reasons=page.locator('.story-reasons .pick')
+            assert reasons.count()==6
+            assert ('Quick drying' if width==390 else 'Clean finish') in [tile.get_attribute('aria-label') for tile in reasons.all()]
+            reasons.first.tap()
         page.locator('.recency .pick').nth({390:0,768:1,320:2}[width]).tap()
         page.wait_for_function('s.current!=="F02"')
         if width!=320:
@@ -228,6 +233,13 @@ with sync_playwright() as w:
                 page.wait_for_function('s.current!=="F07"')
                 assert page.evaluate('s.current!=="F15" && !s.answers.F15')
         seen+=advance_forms()
+        if width==768:
+            page.locator('.last-use .pick').first.tap()
+            page.locator('.use-reasons .pick').first.tap()
+        if width!=320:
+            page.locator('.satisfaction .pick').first.tap()
+            if width==768:
+                page.locator('.lapse .pick').first.tap()
         page.locator('.trial .pick').first.tap()
         page.wait_for_function('s.current!=="X04"')
         seen+=advance_forms()
@@ -248,7 +260,7 @@ with sync_playwright() as w:
         assert page.locator(".stamp").count()==2
         assert page.evaluate('s.done && !s.answers.S3 && s.answers.S2p && s.answers.S1')
         assert 'C01' in seen
-        assert page.evaluate('questions.every(q=>q.sec!=="shop" && !["D03","D04","U05","F08"].includes(q.id))')
+        assert page.evaluate('questions.every(q=>q.sec!=="shop" && !["D03","D04","U05","F08","F11"].includes(q.id))')
         page.tap("#new")
         assert page.is_visible("#start")
         assert page.evaluate('!localStorage.length')

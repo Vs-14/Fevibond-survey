@@ -72,6 +72,12 @@ Object.assign(reactions,{
   "Very confident":"😎","Somewhat confident":"🙂","Not very confident":"😕","Not at all confident":"😟",
   Yes:"👍",No:"👎","Stationery shop":"✏️","Hardware shop":"🔨","Craft shop":"🎨",
   "General store":"🏪",Supermarket:"🛒",Online:"📱",
+  "Works on the material":"🧩","Strong hold":"💪","Quick drying":"⏱️","Easy to use":"👌",
+  Availability:"🏪","Recommended to me":"💬","Familiar product":"⭐","Someone else chose":"👥",
+  "Make a model or project":"🏗️","Art or craft":"🎨","Decorate or customise":"🎀",
+  "Build or assemble something":"🧱","Repair something":"🛠️",
+  "Very satisfied":"😍",Satisfied:"🙂",Neither:"😐",Dissatisfied:"🙁","Very dissatisfied":"😣",
+  "No further need":"✅","Switched products":"🔄","Poor results":"💔","Couldn’t find it":"🔍","Others handle the work":"👥",
   Repair:"🛠️", "Arts and crafts":"🎨",
   [recent]:"📅", [past]:"🕰️", [never]:"🙅", [unsure]:"🤔",
   "Lower price":"🏷️","Free sample":"🎁","See it work":"👀","Someone I trust suggests it":"🤝",Nothing:"✋",
@@ -90,17 +96,18 @@ function occasionTiles(screen,q,options,value,back,choose) {
   let picked = many ? [...(value||[])] : value ? [value] : [];
   let pending = false;
   screen.oninput = screen.onchange = null;
-  const grid = ({F09:"sources",F03:"samples expected",F18:"confidence",F07:"purchase",F15:"outlets",F01:"brands",S04:"recap",F02:"recency",X04:"trial",P04:"priorities",P05:"finalists",S1:"shoe-actions",S1p:"packs",S2p:"packs",S1alt:"methods",S2alt:"methods",L02:"samples",L03:"packs",L08:"alternatives",L05:"outcomes"})[q.id] || (q.storyTile ? "shoe-follow" : "people");
+  const grid = ({S05:"story-reasons",F10:"last-use",F12:"use-reasons",F05:"satisfaction",F14:"lapse",F09:"sources",F03:"samples expected",F18:"confidence",F07:"purchase",F15:"outlets",F01:"brands",S04:"recap",F02:"recency",X04:"trial",P04:"priorities",P05:"finalists",S1:"shoe-actions",S1p:"packs",S2p:"packs",S1alt:"methods",S2alt:"methods",L02:"samples",L03:"packs",L08:"alternatives",L05:"outcomes"})[q.id] || (q.storyTile ? "shoe-follow" : "people");
   screen.innerHTML = `<div class="occasion">
     <button class="previous" id="back">← Back</button>
     <h2 id="prompt" tabindex="-1">${esc(q.text)}</h2>
+    ${q.id==="S05" ? `<p class="context">${s.answers.S04==="Repair"?"Shoe repair":"Scrapbook"} · ${esc(q.context(s.answers))}</p>` : ""}
     ${q.id==="F02"||q.max?`<p>${esc(q.hint)}</p>`:many?'<p>Tap all that apply.</p>':""}
     ${q.max?'<div id="coins" role="status"></div>':""}
     ${q.id==="S1"?walkingScene(q.avatar):q.id==="S2p"?albumScene(q.avatar):""}
     <div class="choices ${grid}">${options.map(label=>`
-      <button class="pick" aria-pressed="${picked.includes(label)}">
+      <button class="pick" aria-label="${esc(label)}" aria-pressed="${picked.includes(label)}">
         ${q.id==="F01"?brandTile(label):tilePicture(label)}
-        <span>${esc(label)}</span>
+        ${q.id==="F01" && label!==NONE ? "" : `<span>${esc(label)}</span>`}
       </button>`).join("")}</div>
     ${many?'<div class="actions"><button class="btn btn-primary" id="next">Continue <span>→</span></button></div>':""}</div>`;
   const replay = screen.querySelector("#replay");
