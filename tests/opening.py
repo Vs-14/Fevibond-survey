@@ -4,7 +4,7 @@ import os
 def play_game(page, game):
     pad=page.locator(".glue-pad")
     pad.wait_for()
-    assert page.locator(".game-clock strong").inner_text()=="5.0 s"
+    assert page.locator(".game-clock strong").inner_text()=="3.0 s"
     r=pad.bounding_box()
     assert page.locator('.'+game+'-game').count()==1
     if game=="photo":
@@ -208,7 +208,10 @@ with sync_playwright() as w:
             assert reasons.count()==6
             assert ('Quick drying' if width==390 else 'Clean finish') in [tile.get_attribute('aria-label') for tile in reasons.all()]
             reasons.first.tap()
-        page.locator('.recency .pick').nth({390:0,768:1,320:2}[width]).tap()
+        if width==320:
+            assert page.locator('.recency .pick').count()==3
+            assert page.evaluate('questions.every(q=>!["F04","F19","X02","C01"].includes(q.id))')
+        page.locator('.recency .pick').nth({390:0,768:1,320:1}[width]).tap()
         page.wait_for_function('s.current!=="F02"')
         if width!=320:
             page.locator('.sources .pick').first.tap()
@@ -259,7 +262,7 @@ with sync_playwright() as w:
         seen+=advance_forms()
         assert page.locator(".stamp").count()==2
         assert page.evaluate('s.done && !s.answers.S3 && s.answers.S2p && s.answers.S1')
-        assert 'C01' in seen
+        assert ('C01' in seen)==(width!=320)
         assert page.evaluate('questions.every(q=>q.sec!=="shop" && !["D03","D04","U05","F08","F11"].includes(q.id))')
         page.tap("#new")
         assert page.is_visible("#start")

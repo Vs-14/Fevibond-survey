@@ -40,13 +40,14 @@ function repairedToe() {
 
 function playApplication(screen, game, back, finish) {
   const shoe=game==="shoe";
+  const seconds=3, duration=seconds*1000;
   screen.onchange = screen.oninput = null;
   screen.innerHTML = `<div class="apply-game ${game}-game">
     <div class="stephead"><button class="previous" id="back">← Back</button>
     <small>Quick challenge</small><button id="skip-game" class="previous">Skip</button></div>
     <h2 id="prompt" tabindex="-1">${shoe?"Glue the loose toe edge!":"Stick the photo in place!"}</h2>
-    <p>${shoe?"Trace the yellow curve around the toe. Your first touch on the curve starts the 5 seconds.":"Tap or drag on the back of the photo to apply glue. Your first touch starts the 5 seconds."}</p>
-    <div class="game-clock"><div><b></b></div><strong>5.0 s</strong></div>
+    <p>${shoe?"Trace the yellow curve around the toe.":"Tap or drag to apply glue to the back of the photo."} You have ${seconds} seconds from your first dab.</p>
+    <div class="game-clock"><div><b></b></div><strong>${seconds.toFixed(1)} s</strong></div>
     <div class="workbench">
       <div class="photo-card">
         <svg class="glue-pad" viewBox="0 0 400 300" tabindex="0" role="application" aria-label="${shoe?"Loose toe edge. Use left and right arrows along the edge":"Back of photo"}. Tap or drag to apply glue. With a keyboard use arrows to move, and press or hold Space to apply.">
@@ -91,7 +92,6 @@ function playApplication(screen, game, back, finish) {
     return p.matrixTransform(edge.getCTM()).matrixTransform(pad.getCTM().inverse());
   });
   let index=0;
-  const duration=5000;
   let active=null, end=0, done=false, drawing=false, line="", keyDown=false, x=200, y=150;
   prev.onclick=()=>{ if (!end && !done) back(); };
   skip.onclick=()=>{ if (!end && !done) { done=true; finish(); } };

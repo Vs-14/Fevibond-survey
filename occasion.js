@@ -57,7 +57,7 @@ const brandMarks = {
   Loctite:["loctite",447,447,224,282,100,24,0]
 };
 function brandTile(label) {
-  if(label===NONE) return "";
+  if(label===NONE) return tilePicture("Nothing else");
   const [file,w,h,x,y,width,height,angle]=brandMarks[label];
   return `<svg class="brand-mark" aria-hidden="true" viewBox="${-width/2} ${-height/2} ${width} ${height}">
     <svg x="${-width/2}" y="${-height/2}" width="${width}" height="${height}" overflow="hidden">
@@ -77,6 +77,7 @@ Object.assign(reactions,{
   "Make a model or project":"🏗️","Art or craft":"🎨","Decorate or customise":"🎀",
   "Build or assemble something":"🧱","Repair something":"🛠️",
   "Very satisfied":"😍",Satisfied:"🙂",Neither:"😐",Dissatisfied:"🙁","Very dissatisfied":"😣",
+  "No need for it":"🤷","Prefer another glue":"⭐","Unsure how to use it":"❓","Switched methods":"🔄",
   "No further need":"✅","Switched products":"🔄","Poor results":"💔","Couldn’t find it":"🔍","Others handle the work":"👥",
   Repair:"🛠️", "Arts and crafts":"🎨",
   [recent]:"📅", [past]:"🕰️", [never]:"🙅", [unsure]:"🤔",
@@ -96,7 +97,7 @@ function occasionTiles(screen,q,options,value,back,choose) {
   let picked = many ? [...(value||[])] : value ? [value] : [];
   let pending = false;
   screen.oninput = screen.onchange = null;
-  const grid = ({S05:"story-reasons",F10:"last-use",F12:"use-reasons",F05:"satisfaction",F14:"lapse",F09:"sources",F03:"samples expected",F18:"confidence",F07:"purchase",F15:"outlets",F01:"brands",S04:"recap",F02:"recency",X04:"trial",P04:"priorities",P05:"finalists",S1:"shoe-actions",S1p:"packs",S2p:"packs",S1alt:"methods",S2alt:"methods",L02:"samples",L03:"packs",L08:"alternatives",L05:"outcomes"})[q.id] || (q.storyTile ? "shoe-follow" : "people");
+  const grid = ({F06:"barriers",S05:"story-reasons",F10:"last-use",F12:"use-reasons",F05:"satisfaction",F14:"lapse",F09:"sources",F03:"samples expected",F18:"confidence",F07:"purchase",F15:"outlets",F01:"brands",S04:"recap",F02:"recency",X04:"trial",P04:"priorities",P05:"finalists",S1:"shoe-actions",S1p:"packs",S2p:"packs",S1alt:"methods",S2alt:"methods",L02:"samples",L03:"packs",L08:"alternatives",L05:"outcomes"})[q.id] || (q.storyTile ? "shoe-follow" : "people");
   screen.innerHTML = `<div class="occasion">
     <button class="previous" id="back">← Back</button>
     <h2 id="prompt" tabindex="-1">${esc(q.text)}</h2>
