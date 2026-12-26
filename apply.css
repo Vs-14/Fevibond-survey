@@ -11,12 +11,16 @@
 .photo-card svg{position:absolute;inset:0;width:100%;height:100%;border-radius:4px;outline:2px solid;backface-visibility:hidden}
 .glue-pad{touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden}
 .glue-pad:focus-visible{outline:4px solid #16699d}
-.photo-front,.finished .photo-card{transform:rotateY(180deg)}
+.photo-front,.photo-game.finished .photo-card{transform:rotateY(180deg)}
 .photo-front{pointer-events:none}
 .game-note{margin-top:17px;font-weight:750;color:#086c5a}
 @media(prefers-reduced-motion:no-preference){.finished .photo-card{transition:transform .5s ease-in-out}}
-.shoe-game .photo-front .sole{transform:none;animation:none}
-.shoe-game .photo-front .pop{display:none}
 .shoe-game .photo-card svg{border-radius:14px}
 .shoe-game .photo-card{border-radius:14px}
-.shoe-game .finished .photo-front{background:#9ae2cd}
+.toe-cap{visibility:hidden;transform-origin:243px 150px}
+.finished .toe-cap{visibility:visible}
+@media(prefers-reduced-motion:no-preference){
+  .finished .toe-cap{animation:press-toe .45s ease-out}
+  @keyframes press-toe{from{transform:scaleX(.2)}75%{transform:scaleX(1.02)}}
+}
+.shoe-game .workbench{padding:0;border:0;background:none;margin-inline:-3%}

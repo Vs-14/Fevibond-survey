@@ -15,10 +15,14 @@ def play_game(page, game):
             page.touchscreen.tap(r['x']+r['width']*x,r['y']+r['height']*y)
             assert page.locator('#back').is_enabled()
             assert not page.locator('#glue-bead').get_attribute('d')
-        page.mouse.move(r['x']+r['width']*.85,r['y']+r['height']*.22)
+        curve=page.locator('#toe-edge').evaluate("""edge=>Array.from({length:31},(_,i)=>{
+            const p=edge.getPointAtLength(edge.getTotalLength()*i/30).matrixTransform(edge.getScreenCTM());
+            return [p.x,p.y];
+        })""")
+        page.mouse.move(*curve[0])
         page.mouse.down()
-        page.mouse.move(r['x']+r['width']*.91,r['y']+r['height']*.50,steps=6)
-        assert page.locator('#glue-bead').evaluate('p=>p.getTotalLength()>70')
+        for point in curve[1:]: page.mouse.move(*point)
+        assert page.locator('#glue-bead').evaluate('p=>p.getTotalLength()>300')
         page.mouse.up()
     assert page.locator("#glue-bead").get_attribute("d")
     page.wait_for_selector('.finished')
@@ -201,6 +205,28 @@ with sync_playwright() as w:
         assert ('S05' in seen)==(width!=320)
         page.locator('.recency .pick').nth({390:0,768:1,320:2}[width]).tap()
         page.wait_for_function('s.current!=="F02"')
+        if width!=320:
+            page.locator('.sources .pick').first.tap()
+            materials=page.locator('.expected .pick')
+            materials.first.tap()
+            materials.last.tap()
+            assert page.locator('.expected [aria-pressed=true]').count()==1
+            materials.first.tap()
+            materials.nth(1).tap()
+            page.tap('#next')
+            assert page.evaluate('s.answers.F03.length===2')
+            page.locator('.confidence .pick').first.tap()
+            page.locator('.purchase .pick').first.tap()
+            page.wait_for_selector('.outlets')
+            if width==390:
+                page.locator('.outlets .pick').first.tap()
+                page.wait_for_function('s.current!=="F15"')
+                assert page.evaluate('!!s.answers.F15')
+            else:
+                page.tap('#back')
+                page.locator('.purchase .pick').nth(1).tap()
+                page.wait_for_function('s.current!=="F07"')
+                assert page.evaluate('s.current!=="F15" && !s.answers.F15')
         seen+=advance_forms()
         page.locator('.trial .pick').first.tap()
         page.wait_for_function('s.current!=="X04"')
@@ -222,7 +248,7 @@ with sync_playwright() as w:
         assert page.locator(".stamp").count()==2
         assert page.evaluate('s.done && !s.answers.S3 && s.answers.S2p && s.answers.S1')
         assert 'C01' in seen
-        assert page.evaluate('questions.every(q=>q.sec!=="shop" && !["D03","D04","U05"].includes(q.id))')
+        assert page.evaluate('questions.every(q=>q.sec!=="shop" && !["D03","D04","U05","F08"].includes(q.id))')
         page.tap("#new")
         assert page.is_visible("#start")
         assert page.evaluate('!localStorage.length')

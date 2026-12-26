@@ -67,6 +67,11 @@ function brandTile(label) {
 }
 
 Object.assign(reactions,{
+  "Shop display":"🏪","Family or friends":"👪","Repair professional":"🧰","School or college":"🎓",
+  Workplace:"💼","TV or print":"📺","Online or social media":"📱",
+  "Very confident":"😎","Somewhat confident":"🙂","Not very confident":"😕","Not at all confident":"😟",
+  Yes:"👍",No:"👎","Stationery shop":"✏️","Hardware shop":"🔨","Craft shop":"🎨",
+  "General store":"🏪",Supermarket:"🛒",Online:"📱",
   Repair:"🛠️", "Arts and crafts":"🎨",
   [recent]:"📅", [past]:"🕰️", [never]:"🙅", [unsure]:"🤔",
   "Lower price":"🏷️","Free sample":"🎁","See it work":"👀","Someone I trust suggests it":"🤝",Nothing:"✋",
@@ -85,7 +90,7 @@ function occasionTiles(screen,q,options,value,back,choose) {
   let picked = many ? [...(value||[])] : value ? [value] : [];
   let pending = false;
   screen.oninput = screen.onchange = null;
-  const grid = ({F01:"brands",S04:"recap",F02:"recency",X04:"trial",P04:"priorities",P05:"finalists",S1:"shoe-actions",S1p:"packs",S2p:"packs",S1alt:"methods",S2alt:"methods",L02:"samples",L03:"packs",L08:"alternatives",L05:"outcomes"})[q.id] || (q.storyTile ? "shoe-follow" : "people");
+  const grid = ({F09:"sources",F03:"samples expected",F18:"confidence",F07:"purchase",F15:"outlets",F01:"brands",S04:"recap",F02:"recency",X04:"trial",P04:"priorities",P05:"finalists",S1:"shoe-actions",S1p:"packs",S2p:"packs",S1alt:"methods",S2alt:"methods",L02:"samples",L03:"packs",L08:"alternatives",L05:"outcomes"})[q.id] || (q.storyTile ? "shoe-follow" : "people");
   screen.innerHTML = `<div class="occasion">
     <button class="previous" id="back">← Back</button>
     <h2 id="prompt" tabindex="-1">${esc(q.text)}</h2>
@@ -119,6 +124,7 @@ function occasionTiles(screen,q,options,value,back,choose) {
     next.onclick = () => choose(picked);
   }
   screen.querySelector("#back").onclick = () => { if (!pending) back(); };
+  const exclusive = q.id==="F03" ? unsure : q.id==="F01" ? NONE : "Nothing else";
   buttons.forEach((btn,i)=>btn.onclick = () => {
     if(pending) return;
     const label = options[i];
@@ -129,8 +135,8 @@ function occasionTiles(screen,q,options,value,back,choose) {
     } else {
       if (picked.includes(label)) picked = picked.filter(v=>v!==label);
       else if (q.max && picked.length>=q.max) return showStars("Remove a star first");
-      else if (label==="Nothing else" || label===NONE) picked = [label];
-      else picked = [...picked.filter(v=>v!=="Nothing else" && v!==NONE),label];
+      else if (label===exclusive) picked = [label];
+      else picked = [...picked.filter(v=>v!==exclusive),label];
       showStars();
       next.disabled = !picked.length;
     }

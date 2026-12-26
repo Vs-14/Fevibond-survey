@@ -25,7 +25,7 @@ function continuePreview(answers, back, avatar) {
   s.current = uses(answers) ? "L01" : "S1";
   s.orders.stories = ["S1","S2"];
   const full = questionnaire(false,[]);
-  questions = full.slice(full.findIndex(q=>q.id==="U01")+1).filter(q=>q.sec!=="shop" && !["U05","D02","D03","D04","L06"].includes(q.id));
+  questions = full.slice(full.findIndex(q=>q.id==="U01")+1).filter(q=>q.sec!=="shop" && !["U05","D02","D03","D04","L06","F08"].includes(q.id));
   const products = Object.keys(packPhotos);
   const occasion = questions.findIndex(q=>q.id==="L02");
   questions.splice(occasion, questions.findIndex(q=>q.id==="F01") - occasion,
@@ -45,6 +45,7 @@ function continuePreview(answers, back, avatar) {
   const brands = Object.keys(brandMarks);
   const update = (id, fields) => Object.assign(questions.find(q=>q.id===id), fields);
   update("F01", {options:[...brands,NONE], random:brands.length});
+  update("F03", M("F03","fevibond","Which materials would you expect Fevibond to stick?",materials,informed));
   update("S04", {text:"Which activity did you do most recently?", options:["Repair","Arts and crafts","Others"]});
   update("X04", {text:"What would make you try a new glue?",
     options:["Lower price","Free sample","See it work","Someone I trust suggests it","Other","Nothing"],random:4});
@@ -53,7 +54,7 @@ function continuePreview(answers, back, avatar) {
   render();
 }
 function screens(list) {
-  return rebuilding ? list.filter(q=>!parentOf[q.id] || q.id==="L07" || q.id==="L05") : screenList(list);
+  return rebuilding ? list.filter(q=>!parentOf[q.id] || ["L07","L05","F03","F18","F15"].includes(q.id)) : screenList(list);
 }
 const visible = () => questions.filter(q => !q.show || q.show(s.answers));
 
@@ -169,7 +170,7 @@ function render() {
     }, choice => advance({L01:choice}, []));
   }
 
-  if (rebuilding && (q.storyTile || ["F01","F02","S04","X04","P04","P05","L09","L02","L03","L07","L08","L05"].includes(q.id))) {
+  if (rebuilding && (q.storyTile || ["F01","F02","F09","F03","F18","F07","F15","S04","X04","P04","P05","L09","L02","L03","L07","L08","L05"].includes(q.id))) {
     return occasionTiles($("screen"), q, optionsFor(q), value, () => {
       keepTime();
       if (!i) {
