@@ -9,7 +9,7 @@ function storyQuestions(products,avatar) {
     route("S1p","Which glue would you try?",
       [...products,"Hot glue","Loose glue","Other"],a=>a.S1===repair,{random:products.length}),
     route("S1alt","What else would you consider for the shoe?",
-      ["Sewing","Tape","Rubber bands","Stapler","Another glue","Other","Nothing else"],a=>!!a.S1p,{type:"multi"}),
+      ["Sewing","Tape","Rubber bands","Stapler","Other","Nothing else"],a=>!!a.S1p,{type:"multi"}),
     route("S1why","Why wouldn’t you fix it yourself?",
       ["I don’t know how","It might not hold","No time","No tools or glue","I’d rather leave it to a pro","Other"],
       a=>a.S1==="Go to a cobbler"),
@@ -19,7 +19,7 @@ function storyQuestions(products,avatar) {
     route("S2p","Which glue would you try for the scrapbook photos?",
       [...products,"Hot glue","Loose glue","Other"],()=>true,{random:products.length}),
     route("S2alt","What else would you consider for the photos?",
-      ["Tape","Photo corners","Stapler","Paper clips","Another glue","Other","Nothing else"],
+      ["Tape","Photo corners","Stapler","Paper clips","Other","Nothing else"],
       a=>!!a.S2p,{type:"multi"})
   ];
 }
@@ -33,7 +33,6 @@ Object.assign(occasionArt,{
     <path fill="#adbfcf" d="M58 43Q48 10 79 11L66 25l10 10 14-14q2 31-29 25L26 85Q9 92 12 72Z"/>
     <path fill="#ff855b" d="M9 17l8-8 12 6 2 8 34 34-8 8-34-34-8-2Z"/>
     <path fill="#ffbe45" d="M47 64l17-17 23 23q9 16-9 20Z"/>`,
-  "Another glue":occasionArt["Loose glue"]
 });
 Object.assign(reactions,{
   "I don’t know how":"🤷","It might not hold":"🤔","No time":"⏰","No tools or glue":"🧰",

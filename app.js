@@ -141,6 +141,16 @@ function render() {
     if (q.id === "P04" && !drafts.P04.includes(s.answers.P05)) delete s.answers.P05;
     const next = screens(visible()), j = next.findIndex(x => x.id === q.id) + 1;
     if (j < next.length) s.current = next[j].id; else s.done = true;
+    const gameSource = uses(s.answers) ? "L03" : "S2p";
+    if (rebuilding && q.id===gameSource && !s.application) {
+      return playApplication($("screen"), () => {
+        s.current = q.id;
+        render();
+      }, result => {
+        s.application = {source:q.id, ...result};
+        render();
+      });
+    }
     sync(); render(); window.scrollTo(0, 0);
   }
   if (rebuilding && q.id === "L01") {

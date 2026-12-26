@@ -88,8 +88,7 @@ function questionnaire(retail,order=SCENES.map(x=>x[0])){
    const story={story:id,caption:'Story '+(index+1)+' of 3 · '+title};
    return [
     Q(id,"scenario",text,["Use glue",...methods,"Ask someone for help","Other",unsure],{...story,type:"scene",random:4}),
-    Q(id+"p","scenario","Which would you reach for?",[...products,"Whatever is at home","Ask the seller","Another adhesive",unsure],{...story,shelf:true,random:products.length,...when(id+" · Chose glue",a=>a[id]==="Use glue")}),
-    Q(id+"x","scenario","Which other adhesive?",null,{...story,...when(id+"p · Another adhesive",a=>a[id+"p"]==="Another adhesive")}),
+    Q(id+"p","scenario","Which would you reach for?",[...products,"Whatever is at home","Ask the seller",unsure],{...story,shelf:true,random:products.length,...when(id+" · Chose glue",a=>a[id]==="Use glue")}),
     Q(id+"s","scenario","Imagine your choice is out of stock. What would you do?",["Try another brand","Go to another shop","Ask the seller","Wait","Use a different method","Drop the idea",unsure],{...story,from:id+"p",...when(id+"p · First specific product chosen across the stories",a=>products.includes(a[id+"p"])&&!order.slice(0,index).some(prev=>SCENES.find(row=>row[0]===prev)[4].includes(a[prev+"p"])))})
    ];
  }),

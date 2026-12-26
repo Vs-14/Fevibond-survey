@@ -1,6 +1,26 @@
 from playwright.sync_api import sync_playwright
 import os
 
+def play_game(page, source):
+    pad=page.locator(".glue-pad")
+    pad.wait_for()
+    assert page.locator(".game-clock strong").inner_text()=="5.0 s"
+    r=pad.bounding_box()
+    if source=="S2p":
+        for x,y in [(0.05,0.05),(.95,.05),(.05,.95),(.95,.95)]:
+            page.touchscreen.tap(r['x']+r['width']*x,r['y']+r['height']*y)
+    else:
+        page.mouse.move(r['x']+9,r['y']+9)
+        page.mouse.down()
+        page.mouse.move(r['x']+r['width']-9,r['y']+r['height']-9,steps=6)
+        page.mouse.up()
+    assert page.locator("#glue-bead").get_attribute("d")
+    page.wait_for_selector('.finished')
+    page.wait_for_selector('.apply-game',state='detached')
+    result=page.evaluate('s.application')
+    assert result['source']==source and result['duration']==5000
+    assert len(result['cells'])==4 if source=="S2p" else len(result['cells'])>=30
+
 with sync_playwright() as w:
     browser=w.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
     for width,height in [(390,800),(320,568),(768,900)]:
@@ -58,7 +78,9 @@ with sync_playwright() as w:
                     page.tap('#back')
             assert page.evaluate('!s.answers.S1why && !s.answers.S1new')
             page.locator('.packs .pick').last.tap()
+            play_game(page,'S2p')
             page.wait_for_selector('.methods')
+            assert page.locator('.methods .pick').count()==6
             page.locator('.methods .pick').last.tap()
             page.tap('#next')
             assert page.evaluate('s.current==="U05" && s.answers.S2alt[0]==="Nothing else"')
@@ -102,6 +124,7 @@ with sync_playwright() as w:
             assert order[-3:]==['Hot glue','Loose glue','Other']
             assert set(order[:7])=={'Fevibond','Camel Paste','Araldite','Fevicol MR','Fevikwik','Loctite 495','Dendrite'}
             page.locator('.packs .pick').first.tap()
+            play_game(page,'L03')
             page.wait_for_selector('.people')
             page.tap('#back')
             assert order==page.locator('.packs .pick span').all_inner_texts()

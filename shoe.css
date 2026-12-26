@@ -33,8 +33,8 @@
 .album-film svg{width:100%;display:block}
 .occasion .methods .pick{min-height:clamp(85px,13svh,128px);font-size:clamp(14px,4vw,18px)}
 .occasion .methods .pick svg{width:min(13vw,7svh,62px)}
-.occasion .methods .pick:last-child,.projects .pick:last-child{grid-column:1/-1;flex-direction:row;min-height:54px;gap:10px;background:white}
-.occasion .methods .pick:last-child svg,.projects .pick:last-child svg{width:36px}
+.projects .pick:last-child{grid-column:1/-1;flex-direction:row;min-height:54px;gap:10px;background:white}
+.projects .pick:last-child svg{width:36px}
 .projects .pick:last-child .examples{display:none}
 @media(prefers-reduced-motion:no-preference){
  .snapshot{transform-origin:228px 154px;animation:place-photo 2.6s both}
