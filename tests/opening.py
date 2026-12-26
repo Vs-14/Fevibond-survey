@@ -38,6 +38,20 @@ with sync_playwright() as w:
             page.tap('#back')
             page.locator(".glue .pick").first.tap()
             page.wait_for_selector("#prompt")
+        if width!=320:
+            for i in range(4):
+                page.wait_for_selector('.projects')
+                assert page.locator('.projects .pick').count()==4
+                assert not page.locator('select').count()
+                if i==0 and width==390:
+                    page.wait_for_timeout(420)
+                    page.screenshot(path='/workspace/project.png')
+                page.locator('.projects .pick').nth(i).tap()
+                page.wait_for_selector('#next')
+                assert page.evaluate('s.current==="L02" && !("L06" in s.answers)')
+                if i<3:
+                    page.tap('#back')
+                    assert page.locator('.projects .pick').nth(i).get_attribute('aria-pressed')=='true'
         seen=page.evaluate("""()=>{
             let seen=[];
             while(!s.done){
@@ -58,7 +72,7 @@ with sync_playwright() as w:
             return seen;
         }""")
         assert 'D03' in seen and 'D02' not in seen and 'C01' in seen
-        assert ('L01' in seen)==(width!=320) and ('U05' in seen)==(width==320)
+        assert ('L02' in seen)==(width!=320) and ('U05' in seen)==(width==320)
         page.tap("#new")
         assert page.is_visible("#start")
         assert page.evaluate('!localStorage.length')

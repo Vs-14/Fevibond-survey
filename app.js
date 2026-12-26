@@ -21,7 +21,7 @@ function continuePreview(answers, back) {
   s.answers = answers;
   s.current = uses(answers) ? "L01" : "U05";
   const full = questionnaire(false,s.orders.stories);
-  questions = full.slice(full.findIndex(q=>q.id==="U01")+1).filter(q=>q.id!=="D02");
+  questions = full.slice(full.findIndex(q=>q.id==="U01")+1).filter(q=>q.id!=="D02" && q.id!=="L06");
   render();
 }
 function screens(list) {
@@ -101,6 +101,36 @@ function render() {
   const pct = Math.round(100 * (steps.indexOf(q) + offset) / (steps.length + offset));
   $("step-label").textContent = chapters[q.sec]; $("progress-label").textContent = pct + "%"; $("progress-fill").style.width = pct + "%";
 
+  const keepTime = () => { s.ms[q.id] = (s.ms[q.id] || 0) + Date.now() - shownAt; };
+  function advance(drafts, children) {
+    if ([q,...children].some(item=>JSON.stringify(s.answers[item.id])!==JSON.stringify(drafts[item.id]))) {
+      // A changed answer can change the meaning of later answers in this section.
+      for (const later of questions.slice(questions.indexOf(q)+1)) {
+        if (later.sec !== q.sec) break;
+        if (later.show || later.optionsFn) delete s.answers[later.id];
+      }
+    }
+    keepTime();
+    for (const item of [q,...children]) {
+      if (item.id in drafts) s.answers[item.id]=drafts[item.id];
+      else delete s.answers[item.id];
+    }
+    // Remove answers from branches that no longer apply after a revision.
+    for (const item of questions) {
+      if (item.show && !item.show(s.answers)) delete s.answers[item.id];
+    }
+    if (q.id === "P04" && !drafts.P04.includes(s.answers.P05)) delete s.answers.P05;
+    const next = screens(visible()), j = next.findIndex(x => x.id === q.id) + 1;
+    if (j < next.length) s.current = next[j].id; else s.done = true;
+    sync(); render(); window.scrollTo(0, 0);
+  }
+  if (rebuilding && q.id === "L01") {
+    return projectTiles($("screen"), value, () => {
+      document.querySelector(".progress-wrap").hidden = true;
+      returnToGlue();
+    }, choice => advance({L01:choice}, []));
+  }
+
   const scene = q.type === "scene";
   const tiles = tiled(q);
   let body;
@@ -175,7 +205,7 @@ function render() {
   }
   $("screen").oninput = children.length ? refresh : null;
   refresh();
-  const keepTime = () => { s.ms[q.id] = (s.ms[q.id] || 0) + Date.now() - shownAt; };
+
   if (canBack) $("back").onclick = () => {
     if(i===0){
       $("screen").oninput = $("screen").onchange = null;
@@ -197,26 +227,7 @@ function render() {
         return;
       }
     }
-    if ([q,...children].some(item=>JSON.stringify(s.answers[item.id])!==JSON.stringify(drafts[item.id]))) {
-      // A changed answer can change the meaning of later answers in this section.
-      for (const later of questions.slice(questions.indexOf(q)+1)) {
-        if (later.sec !== q.sec) break;
-        if (later.show || later.optionsFn) delete s.answers[later.id];
-      }
-    }
-    keepTime();
-    for (const item of [q,...children]) {
-      if (item.id in drafts) s.answers[item.id]=drafts[item.id];
-      else delete s.answers[item.id];
-    }
-    // Remove answers from branches that no longer apply after a revision.
-    for (const item of questions) {
-      if (item.show && !item.show(s.answers)) delete s.answers[item.id];
-    }
-    if (q.id === "P04" && !val.includes(s.answers.P05)) delete s.answers.P05;
-    const next = screens(visible()), j = next.findIndex(x => x.id === q.id) + 1;
-    if (j < next.length) s.current = next[j].id; else s.done = true;
-    sync(); render(); window.scrollTo(0, 0);
+    advance(drafts, children);
   };
 }
 

@@ -121,3 +121,50 @@ function startOpening(screen, welcome, proceed) {
   }
   show(0);
 }
+
+// The rebuilt consumer flow uses a single tap for the last occasion.
+function projectTiles(screen, selected, back, choose) {
+  const tiles = [
+    ["Art & craft", "Paint, collage or paper craft", `
+      <path fill="ivory" d="M48 16C7 12-2 74 39 82Q63 85 55 67Q49 53 69 55C96 59 81 18 48 16Z"/>
+      <circle cx="27" cy="48" r="6" fill="#ff7964"/><circle cx="40" cy="31" r="6" fill="#ffcd43"/>
+      <circle cx="34" cy="66" r="6" fill="#a991ff"/>
+      <g class="brush"><path fill="#ffb34d" d="M53 59Q88 4 94 10T63 67Z"/>
+      <path fill="ivory" d="M53 58l11 9-8 9-11-9Z"/>
+      <path fill="#ff7964" d="M46 67Q35 68 36 81L30 87Q60 91 56 75Z"/></g>`],
+    ["Repair", "Fix something broken", `
+      <path fill="ivory" d="M13 39h50v9h12q24 0 10 22l-11 8H61q-2 10-14 10H31Q13 88 13 69Z"/>
+      <path fill="#ffda70" d="M63 58h12q9 1-3 10h-9Z"/>
+      <path d="M36 39l-6 13 13 8-9 13 6 14"/>
+      <g class="patch" transform-origin="37 59"><rect x="14" y="50" width="46" height="18" rx="9" fill="#ff9679" transform="rotate(-22 37 59)"/>
+      <path d="M32 61l10-4m-7-3 4 10" stroke="ivory"/></g>`],
+    ["DIY projects", "Make, decorate or build", `
+      <path fill="ivory" d="M20 44h60v42H20Z"/><path fill="#81decb" d="M31 86V59h17v27Z"/>
+      <path fill="#ffcf42" d="M58 56h13v13H58Z"/>
+      <path class="roof" fill="#ff886d" d="M8 44 50 12l42 32-7 9-35-26-35 26Z"/>`],
+    ["Other", "Something else", `
+      <path fill="ivory" d="M13 33Q13 19 29 19H71Q87 19 87 35V56Q87 72 71 72H49L28 87l4-15Q13 72 13 56Z"/>
+      <circle class="dot" cx="33" cy="46" r="5" fill="#ffbc39"/>
+      <circle class="dot" cx="50" cy="46" r="5" fill="#8de3ca"/>
+      <circle class="dot" cx="67" cy="46" r="5" fill="#c2a8ff"/>`]
+  ];
+  screen.oninput = screen.onchange = null;
+  screen.innerHTML = `<button class="previous" id="back">← Back</button>
+    <h2 id="prompt" tabindex="-1">What did you use glue for last time?</h2>
+    <div class="choices projects">${tiles.map(([label,hint,art])=>`
+      <button class="pick" aria-pressed="${selected===label}">
+        <svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${art}</svg>
+        <span>${label}</span><span class="examples">${hint}</span>
+      </button>`).join("")}</div>`;
+  const buttons = screen.querySelectorAll(".pick");
+  let pending = false;
+  screen.querySelector("#back").onclick = () => { if (!pending) back(); };
+  buttons.forEach((button,i)=>button.onclick = () => {
+    if (pending) return;
+    pending = true;
+    buttons.forEach(b=>b.setAttribute("aria-pressed", b===button));
+    setTimeout(()=>choose(tiles[i][0]), 300);
+  });
+  screen.querySelector("h2").focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
