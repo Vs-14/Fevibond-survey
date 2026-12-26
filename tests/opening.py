@@ -47,11 +47,35 @@ with sync_playwright() as w:
                     page.wait_for_timeout(420)
                     page.screenshot(path='/workspace/project.png')
                 page.locator('.projects .pick').nth(i).tap()
+                if i==0:
+                    page.wait_for_selector('.people')
+                    assert page.locator('.people .pick').count()==6
+                    page.locator('.people .pick').first.tap()
                 page.wait_for_selector('#next')
                 assert page.evaluate('s.current==="L02" && !("L06" in s.answers)')
                 if i<3:
                     page.tap('#back')
+                    if i==0: page.tap('#back')
                     assert page.locator('.projects .pick').nth(i).get_attribute('aria-pressed')=='true'
+            assert page.evaluate('!("L09" in s.answers)')
+            samples=page.locator('.samples .pick')
+            samples.first.tap()
+            samples.last.tap()
+            assert page.locator('.samples [aria-pressed=true]').count()==1
+            for idx in (0,1): samples.nth(idx).tap()
+            page.tap('#next')
+            assert page.evaluate("s.answers.L02.length===2")
+            assert page.locator('.packs .pick').count()==12
+            order=page.locator('.packs .pick span').all_inner_texts()
+            page.locator('.packs .pick').first.tap()
+            page.wait_for_selector('.people')
+            page.tap('#back')
+            assert order==page.locator('.packs .pick span').all_inner_texts()
+            page.locator('.packs .pick').last.tap()
+            page.wait_for_selector('.people')
+            page.locator('.people .pick').nth(1).tap()
+            page.wait_for_selector('#next')
+            assert page.evaluate('s.current==="L08" && s.answers.L07==="Shopkeeper"')
         seen=page.evaluate("""()=>{
             let seen=[];
             while(!s.done){
@@ -72,7 +96,7 @@ with sync_playwright() as w:
             return seen;
         }""")
         assert 'D03' in seen and 'D02' not in seen and 'C01' in seen
-        assert ('L02' in seen)==(width!=320) and ('U05' in seen)==(width==320)
+        assert ('L08' in seen)==(width!=320) and ('U05' in seen)==(width==320)
         page.tap("#new")
         assert page.is_visible("#start")
         assert page.evaluate('!localStorage.length')

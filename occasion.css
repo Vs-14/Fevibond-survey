@@ -1,0 +1,24 @@
+.occasion{text-align:center}
+.occasion .previous{display:block}
+.occasion h2{margin:4px auto 18px}
+.occasion p{margin:-10px 0 16px}
+.occasion .choices{gap:12px 9px}
+.occasion .pick{min-height:clamp(105px,16svh,152px);padding:8px 3px;border-radius:15px}
+.occasion .pick svg{width:min(19vw,10svh,96px)}
+.occasion .packs,.occasion .samples{grid-template-columns:repeat(3,minmax(0,1fr))}
+.occasion :is(.packs,.samples) .pick{font-size:clamp(13px,3.5vw,17px);min-height:clamp(84px,12svh,124px)}
+.occasion :is(.packs,.samples) svg{width:min(15vw,7svh,72px)}
+.occasion .packs .pick{--tile:#fff;background:#fff}
+.occasion .packs .pick:after,.occasion .samples .pick:after{width:17px;line-height:17px;font-size:12px;right:3px;top:3px}
+.occasion .samples .pick:last-child{grid-column:1/-1;flex-direction:row;min-height:46px}
+.occasion .samples .pick:last-child svg{width:28px}
+.occasion .btn:disabled{cursor:default;background:#eee8da}
+@media(max-width:350px){.occasion .packs .pick{font-size:12px;letter-spacing:-.045em}}
+@media(prefers-reduced-motion:no-preference){
+ .occasion .pick svg{animation:unpack .48s ease-out backwards}
+ .occasion .pick:nth-child(even) svg{animation-delay:.09s}
+ .occasion .pick[aria-pressed=true] svg{animation:bob .3s ease-out}
+ .occasion .point{animation:myself 1s ease-in-out 3}
+ @keyframes myself{50%{transform:translate(-6px,4px)}}
+ @keyframes unpack{0%{transform:translateY(8px) scale(.75) rotate(-8deg)}65%{transform:translateY(-3px) scale(1.05)}}
+}

@@ -22,11 +22,23 @@ function continuePreview(answers, back) {
   s.current = uses(answers) ? "L01" : "U05";
   const full = questionnaire(false,s.orders.stories);
   questions = full.slice(full.findIndex(q=>q.id==="U01")+1).filter(q=>q.id!=="D02" && q.id!=="L06");
+  const occasion = questions.findIndex(q=>q.id==="L02");
+  questions.splice(occasion, 3,
+    Q("L09","memory","What inspired your art or craft project most?",
+      ["YouTube","Pinterest","Instagram","TV","Family","Other"],
+      when("Art & craft only",a=>uses(a) && a.L01==="Art & craft")),
+    M("L02","memory","Which materials were you joining?",materials,project),
+    Q("L03","memory","Which glue did you use?",[...BRANDS,"Hot glue","Loose glue","Other",unsure],
+      {...project,random:BRANDS.length}),
+    Q("L07","memory","Who suggested the glue?",["Myself","Shopkeeper","Family","Others"],project)
+  );
+  // A suggestion doesn't tell us who made the decision.
+  Object.assign(questions.find(q=>q.id==="L08"),project);
   render();
 }
 function screens(list) {
   // In the full survey D03 and D04 share the D02 card. Here D03 heads it.
-  return rebuilding ? list.filter(q=>!parentOf[q.id] || q.id==="D03") : screenList(list);
+  return rebuilding ? list.filter(q=>!parentOf[q.id] || q.id==="D03" || q.id==="L07") : screenList(list);
 }
 const visible = () => questions.filter(q => !q.show || q.show(s.answers));
 
@@ -131,6 +143,13 @@ function render() {
     }, choice => advance({L01:choice}, []));
   }
 
+  if (rebuilding && ["L09","L02","L03","L07"].includes(q.id)) {
+    return occasionTiles($("screen"), q, optionsFor(q), value, () => {
+      keepTime();
+      s.current = list[i-1].id;
+      render();
+    }, choice => advance({[q.id]:choice}, []));
+  }
   const scene = q.type === "scene";
   const tiles = tiled(q);
   let body;
